@@ -1284,41 +1284,6 @@ img.bleed{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
 .poll-embed.host .poll-opt{cursor:default;}
 
 
-.slide.wordcloud{background:linear-gradient(160deg,#f4f8f6,#e8f1ec);}
-.wc-root{position:absolute; inset:0; display:flex; flex-direction:column;
-  padding:clamp(1.1rem,2.8vh,2rem) clamp(1.5rem,3.4vw,3.4rem) clamp(1rem,2.4vh,1.6rem);}
-.wc-head{margin-bottom:clamp(.4rem,1.2vh,.9rem);}
-.wc-head .heading{margin-bottom:.3rem;}
-.wc-sub{font-size:clamp(.85rem,1.35vw,1rem); color:var(--muted); max-width:72ch;}
-.wc-cloud{flex:1; min-height:0; display:flex; flex-wrap:wrap; align-content:center; justify-content:center;
-  align-items:center; gap:.1em .5em; overflow:hidden; text-align:center; padding:.4rem;}
-.wc-word{font-family:'Merriweather',serif; font-weight:800; line-height:1.02; letter-spacing:-.01em;
-  white-space:nowrap; transition:font-size .5s ease, opacity .5s ease;
-  animation:wc-pop .35s ease;}
-@keyframes wc-pop{0%{transform:scale(.5); opacity:0;}100%{transform:scale(1);}}
-.wc-word.mine{text-decoration:underline; text-decoration-thickness:.07em; text-underline-offset:.14em;}
-.wc-empty{font-family:'Inter',sans-serif; color:var(--muted); font-style:italic; font-weight:500;
-  font-size:clamp(1rem,1.6vw,1.2rem);}
-.wc-form{display:flex; gap:.6rem; max-width:580px; width:100%; margin:0 auto;}
-.wc-input{flex:1; min-width:0; font-family:inherit; font-size:clamp(.95rem,1.5vw,1.1rem);
-  padding:.72rem .95rem; border:2px solid var(--line); border-radius:11px; background:#fff; color:var(--ink);}
-.wc-input:focus{outline:none; border-color:var(--accent);}
-.wc-submit{flex:none; font-family:inherit; font-weight:800; font-size:clamp(.95rem,1.5vw,1.1rem);
-  padding:.72rem 1.7rem; border:none; border-radius:11px; background:var(--forest-mid); color:#fff; cursor:pointer;
-  transition:filter .15s, transform .08s;}
-.wc-submit:hover{filter:brightness(1.1);}
-.wc-submit:active{transform:translateY(1px);}
-.wc-foot{display:flex; align-items:center; gap:1rem; margin-top:clamp(.55rem,1.4vh,.95rem);
-  max-width:1060px; width:100%; margin-left:auto; margin-right:auto;}
-.wc-total{font-size:clamp(.82rem,1.3vw,.98rem); color:#33453d;}
-.wc-total strong{font-family:'Merriweather',serif; color:var(--forest); font-size:1.15em;}
-.wc-hint{font-size:clamp(.78rem,1.2vw,.9rem); color:var(--muted); font-style:italic;}
-.wc-reset{margin-left:auto; background:#fff; border:1.5px solid var(--line); color:var(--muted);
-  font-family:inherit; font-size:.82rem; font-weight:600; padding:.5rem .9rem; border-radius:9px; cursor:pointer;}
-.wc-reset:hover{border-color:var(--accent); color:var(--accent);}
-.slide.wordcloud.host .wc-form{display:none;}
-
-
 .slide.probpoll{background:linear-gradient(160deg,#f6f4f2,#efe7e6);}
 .pp-root{position:absolute; inset:0; display:flex; flex-direction:column;
   padding:clamp(1rem,2.6vh,1.8rem) clamp(1.4rem,3.2vw,3rem) clamp(.9rem,2.2vh,1.5rem);}
@@ -1751,26 +1716,6 @@ img.bleed{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
     paint(1);
   })();
   </script>
-</section>
-<section class="slide wordcloud" data-type="wordcloud" data-wc-id="ch1-sustainability-word" style="--accent:#2D6A4F">
-  <div class="wc-root">
-    <div class="wc-head">
-      <div class="eyebrow">1.2 · What Is Sustainability?</div>
-      <h2 class="heading">What word do you associate with "sustainability"?</h2>
-      <div class="wc-sub">Type a word right here in the slideshow — the class's words appear live, growing with each response.</div>
-    </div>
-    <div class="wc-cloud" data-wc-cloud><div class="wc-empty">Waiting for the first response…</div></div>
-    <form class="wc-form" data-wc-form>
-      <input class="wc-input" data-wc-input type="text" maxlength="32" autocomplete="off"
-             autocapitalize="none" spellcheck="false" placeholder="Type a word and press Enter" aria-label="Your word">
-      <button class="wc-submit" type="submit">Add</button>
-    </form>
-    <div class="wc-foot">
-      <span class="wc-total"><strong data-wc-total>0</strong> responses</span>
-      <span class="wc-hint" data-wc-hint>Type a word that comes to mind.</span>
-      <button class="wc-reset" type="button" data-wc-reset hidden>Reset responses</button>
-    </div>
-  </div>
 </section>
 <section class="slide poll" data-type="poll" data-poll-id="ch1-sustainability-importance" style="--accent:#2D6A4F">
   <div class="poll-root">
@@ -3483,7 +3428,7 @@ img.bleed{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
       var made=P.n.map(function(o){ return addNode(o[0],o[1],o[2]); });
       P.l.forEach(function(o){ links.push({a:made[o[0]],b:made[o[1]],p:o[2]}); });
       wrap.querySelector('[data-name]').value=P.name;
-      setExplanation(P.expl, P.name);
+      setExplanation('', null);
       redrawLinks(); analyse(); e.target.value='';
     });
 
@@ -3532,8 +3477,7 @@ img.bleed{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
       var checks=[
         {ok:(cnt.soc>0&&cnt.eco>0&&cnt.tec>0), t:'All three systems represented'},
         {ok:cross>0, t:'At least one cross-system link ('+cross+')'},
-        {ok:loopsCache.length>0, t:'A feedback loop exists ('+loopsCache.length+')'},
-        {ok:triLoop, t:'A loop that closes through all three — a true SET'}
+        {ok:loopsCache.length>0, t:'A feedback loop exists ('+loopsCache.length+')'}
       ];
       checksEl.innerHTML=checks.map(function(c){
         return '<div class="bd-check '+(c.ok?'ok':'')+'"><span>'+(c.ok?'✓':'○')+'</span>'+c.t+'</div>';
@@ -3871,7 +3815,7 @@ img.bleed{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
 
 <div class="hud">
   <button onclick="prev()" title="Previous (left arrow)">&#8249;</button>
-  <span class="counter" id="counter">1 / 30</span>
+  <span class="counter" id="counter">1 / 29</span>
   <button onclick="next()" title="Next (right arrow)">&#8250;</button>
   <button onclick="toggleMenu()" title="Slide menu (O)">&#9776;</button>
   <button onclick="toggleFs()" title="Fullscreen (F)">&#9974;</button>
@@ -3880,7 +3824,7 @@ img.bleed{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
 <div class="menu" id="menu">
   <button class="menu-close" onclick="toggleMenu(false)" aria-label="Close menu">&times;</button>
   <h3>Chapter 1 &mdash; Jump to a slide</h3>
-  <div class="menu-grid"><button class="menu-item" data-go="0"><span class="menu-num">1</span>Title</button><button class="menu-item" data-go="1"><span class="menu-num">2</span>Outline</button><button class="menu-item" data-go="2"><span class="menu-num">3</span>Announcements</button><button class="menu-item" data-go="3"><span class="menu-num">4</span>How to find InQuizitive</button><button class="menu-item" data-go="4"><span class="menu-num">5</span>1.1 Environment &amp; Ecosystems</button><button class="menu-item" data-go="5"><span class="menu-num">6</span>1.1 Ecosystems</button><button class="menu-item" data-go="6"><span class="menu-num">7</span>1.1 ▶ Pull One Thread</button><button class="menu-item" data-go="7"><span class="menu-num">8</span>1.2 ▶ Word Cloud</button><button class="menu-item" data-go="8"><span class="menu-num">9</span>1.2 ▶ Live Poll</button><button class="menu-item" data-go="9"><span class="menu-num">10</span>1.2 Triple Bottom Line</button><button class="menu-item" data-go="10"><span class="menu-num">11</span>1.2 SDGs</button><button class="menu-item" data-go="11"><span class="menu-num">12</span>1.2 Ecological Resilience</button><button class="menu-item" data-go="12"><span class="menu-num">13</span>1.2 Planetary Boundaries</button><button class="menu-item" data-go="13"><span class="menu-num">14</span>1.2 Wicked Problems</button><button class="menu-item" data-go="14"><span class="menu-num">15</span>1.3 Environmental Justice</button><button class="menu-item" data-go="15"><span class="menu-num">16</span>1.4 Science as a Process</button><button class="menu-item" data-go="16"><span class="menu-num">17</span>1.4 ▶ EV Charging Model</button><button class="menu-item" data-go="17"><span class="menu-num">18</span>1.4 Probabilistic Models</button><button class="menu-item" data-go="18"><span class="menu-num">19</span>1.4 ▶ Class Prob Game</button><button class="menu-item" data-go="19"><span class="menu-num">20</span>1.4 ▶ Probability Simulator</button><button class="menu-item" data-go="20"><span class="menu-num">21</span>1.5 Challenges to Science</button><button class="menu-item" data-go="21"><span class="menu-num">22</span>1.6 Values &amp; Trade-Offs</button><button class="menu-item" data-go="22"><span class="menu-num">23</span>1.6 Footprints by Nation</button><button class="menu-item" data-go="23"><span class="menu-num">24</span>1.X Bonus Section</button><button class="menu-item" data-go="24"><span class="menu-num">25</span>1.X ▶ Systems Thinking</button><button class="menu-item" data-go="25"><span class="menu-num">26</span>1.X ▶ SETs Tree</button><button class="menu-item" data-go="26"><span class="menu-num">27</span>1.X ▶ In Systems Thinking</button><button class="menu-item" data-go="27"><span class="menu-num">28</span>1.X Key Concepts</button><button class="menu-item" data-go="28"><span class="menu-num">29</span>1.X ★ Build Your Own SET</button><button class="menu-item" data-go="29"><span class="menu-num">30</span>Looking Ahead</button></div>
+  <div class="menu-grid"><button class="menu-item" data-go="0"><span class="menu-num">1</span>Title</button><button class="menu-item" data-go="1"><span class="menu-num">2</span>Outline</button><button class="menu-item" data-go="2"><span class="menu-num">3</span>Announcements</button><button class="menu-item" data-go="3"><span class="menu-num">4</span>How to find InQuizitive</button><button class="menu-item" data-go="4"><span class="menu-num">5</span>1.1 Environment &amp; Ecosystems</button><button class="menu-item" data-go="5"><span class="menu-num">6</span>1.1 Ecosystems</button><button class="menu-item" data-go="6"><span class="menu-num">7</span>1.1 ▶ Pull One Thread</button><button class="menu-item" data-go="7"><span class="menu-num">8</span>1.2 ▶ Live Poll</button><button class="menu-item" data-go="8"><span class="menu-num">9</span>1.2 Triple Bottom Line</button><button class="menu-item" data-go="9"><span class="menu-num">10</span>1.2 SDGs</button><button class="menu-item" data-go="10"><span class="menu-num">11</span>1.2 Ecological Resilience</button><button class="menu-item" data-go="11"><span class="menu-num">12</span>1.2 Planetary Boundaries</button><button class="menu-item" data-go="12"><span class="menu-num">13</span>1.2 Wicked Problems</button><button class="menu-item" data-go="13"><span class="menu-num">14</span>1.3 Environmental Justice</button><button class="menu-item" data-go="14"><span class="menu-num">15</span>1.4 Science as a Process</button><button class="menu-item" data-go="15"><span class="menu-num">16</span>1.4 ▶ EV Charging Model</button><button class="menu-item" data-go="16"><span class="menu-num">17</span>1.4 Probabilistic Models</button><button class="menu-item" data-go="17"><span class="menu-num">18</span>1.4 ▶ Class Prob Game</button><button class="menu-item" data-go="18"><span class="menu-num">19</span>1.4 ▶ Probability Simulator</button><button class="menu-item" data-go="19"><span class="menu-num">20</span>1.5 Challenges to Science</button><button class="menu-item" data-go="20"><span class="menu-num">21</span>1.6 Values &amp; Trade-Offs</button><button class="menu-item" data-go="21"><span class="menu-num">22</span>1.6 Footprints by Nation</button><button class="menu-item" data-go="22"><span class="menu-num">23</span>1.X Bonus Section</button><button class="menu-item" data-go="23"><span class="menu-num">24</span>1.X ▶ Systems Thinking</button><button class="menu-item" data-go="24"><span class="menu-num">25</span>1.X ▶ SETs Tree</button><button class="menu-item" data-go="25"><span class="menu-num">26</span>1.X ▶ In Systems Thinking</button><button class="menu-item" data-go="26"><span class="menu-num">27</span>1.X Key Concepts</button><button class="menu-item" data-go="27"><span class="menu-num">28</span>1.X ★ Build Your Own SET</button><button class="menu-item" data-go="28"><span class="menu-num">29</span>Looking Ahead</button></div>
 </div>
 
 <script>

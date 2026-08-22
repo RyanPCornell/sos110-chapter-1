@@ -1,7 +1,7 @@
 # SOS 110 — Chapter 1 Web Slideshow
 
 A click-through web version of the Chapter 1 ("Environmental Science and
-Sustainability: What's the Big Idea?") slides — 28 slides.
+Sustainability: What's the Big Idea?") slides — 29 slides.
 
 This folder is **self-contained** — everything it needs is inside it (only
 Google Fonts, the Firebase SDK, and two embedded pages come from the public web).
@@ -14,11 +14,10 @@ Google Fonts, the Firebase SDK, and two embedded pages come from the public web)
 
 ## Live interactives
 
-Three interactives sync across every open copy through Firebase Firestore:
+Two interactives sync across every open copy through Firebase Firestore:
 
 | Slide | What it is |
 |---|---|
-| 7 | **Word cloud** — "What word do you associate with *sustainability*?" |
 | 8 | **Poll** — "How important is sustainability to you?" |
 | 18 | **Class probability game** — instructor picks a dice game, students predict, everyone sees the roll |
 
