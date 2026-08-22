@@ -40,6 +40,7 @@ pick the dice game, roll, and reset results.
 | 13 | **Wicked Problems** — tap a stakeholder to see their competing interest |
 | 19 | **Probability simulator** — pick a game, roll a die, watch empirical frequencies converge |
 | 23–28 | **Thinking in Systems** — SETs tree, key concepts, Build Your Own SET |
+| 27 | **Key Concepts** — *trial feature:* click any concept box for a cited real-world example |
 
 Slide 16 embeds the live [EV Charging Feasibility model](https://ryanpcornell.github.io/ev_charging/).
 
