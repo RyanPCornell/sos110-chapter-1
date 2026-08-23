@@ -38,6 +38,7 @@ pick the dice game, roll, and reset results.
 | 9 | **Triple Bottom Line** — hover a card to spotlight its circle on the Venn |
 | 12 | **Planetary boundaries** — tap a wedge to see whether that boundary has been crossed |
 | 13 | **Wicked Problems** — tap a stakeholder to see their competing interest |
+| 14 | **Environmental Justice** — the clicker steps the picture pane through the graph, two cited statistics, and a quotation |
 | 19 | **Probability simulator** — pick a game, roll a die, watch empirical frequencies converge |
 | 23–28 | **Thinking in Systems** — SETs tree, key concepts, Build Your Own SET |
 | 27 | **Key Concepts** — *trial feature:* click any concept box for a cited real-world example |
