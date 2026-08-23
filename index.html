@@ -16,6 +16,12 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
+/* Master type scale. Everything in this stylesheet is sized in rem, so this one
+   number makes the whole deck bigger or smaller together. It is set above 100%
+   so the text carries to the back of a lecture hall; a deck that runs out of
+   room on a dense slide can dial it back with `html{font-size:…}` in its own
+   EXTRA_CSS. */
+html{font-size:108%;}
 body{
   font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
   color:var(--ink); background:#0c1411; overflow:hidden;
@@ -50,14 +56,14 @@ h1,h2,h3,.heading{font-family:'Merriweather',Georgia,serif;}
 .bullets li::before{content:""; position:absolute; left:0; top:.5em; width:.5rem; height:.5rem;
   border-radius:50%; background:var(--accent,var(--green-light));}
 .bullets li strong{color:var(--forest);}
-.note{margin-top:1.1rem; padding:.7rem .95rem; background:var(--pale); border-left:3px solid var(--green);
+.note{margin-top:.85rem; padding:.62rem .95rem; background:var(--pale); border-left:3px solid var(--green);
   border-radius:0 8px 8px 0; font-size:clamp(.8rem,1.25vw,.92rem); color:#3a4a43; font-style:italic;}
 .col-media{height:100%; display:flex; align-items:center;}
 .col-media img{width:100%; height:auto; max-height:74vh; object-fit:cover; border-radius:16px; box-shadow:var(--shadow);}
 
 /* pairs */
-.pairs{display:flex; flex-direction:column; gap:.6rem;}
-.pair{background:var(--pale); border:1px solid var(--line); border-radius:12px; padding:.7rem .95rem;}
+.pairs{display:flex; flex-direction:column; gap:.5rem;}
+.pair{background:var(--pale); border:1px solid var(--line); border-radius:12px; padding:.62rem .95rem;}
 .pair-head{font-weight:700; color:var(--forest); font-size:clamp(.86rem,1.4vw,1rem);}
 .pair-desc{font-size:clamp(.8rem,1.3vw,.95rem); color:#3a4a43; line-height:1.4; margin-top:.15rem;}
 
@@ -2524,12 +2530,12 @@ img.bleed{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
       <h2 class="heading">Bonus: Thinking in Systems</h2>
       <p class="lead">Sustainability problems are tangles of social, ecological, and technical parts. The concept of sustainability has evolved to include this broad perspective.</p>
       <ul class="bullets">
-        <li>Systems thinking: why the whole is more than the sum of its parts</li>
-        <li>How social, ecological, and technical systems overlap</li>
-        <li>Feedback, tipping points, and the point of no return</li>
-        <li>Build and stress-test your own socio-ecological-technical system</li>
-        <li>Emphasizes the interaction among society, ecosystems, and technology</li>
-        <li>Example: Evaluating how a city&rsquo;s transportation system impacts citizens and the environment</li>
+        <li>Systems thinking: why the whole is more than the sum of its parts.</li>
+        <li>How social, ecological, and technical systems overlap.</li>
+        <li>Feedback, tipping points, and the point of no return.</li>
+        <li>Build and stress-test your own socio-ecological-technical system.</li>
+        <li>Emphasizes the interaction among society, ecosystems, and technology.</li>
+        <li>Example: Evaluating how a city&rsquo;s transportation system impacts citizens and the environment.</li>
       </ul>
     </div>
     <div class="bx-media">
@@ -3199,7 +3205,7 @@ img.bleed{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
     <div class="bleed-text">
 <div class="eyebrow">1.X · Key Concepts in SETs</div>
 <h2 class="heading">Key Concepts in SETs</h2>
-<div class="pairs"><div class="pair"><div class="pair-head">System Boundary</div><div class="pair-desc">The limit of a system, separating it from its surroundings/environment by specifying what is included and excluded from consideration.</div></div><div class="pair"><div class="pair-head">Feedback</div><div class="pair-desc">It alters the rate of change in a system. Positive feedback amplifies the change, while negative feedback abates the change.</div></div><div class="pair"><div class="pair-head">Tipping point</div><div class="pair-desc">When a system reaches a critical threshold, accumulated changes trigger a drastic shift into a different and often irreversible stable state.</div></div><div class="pair"><div class="pair-head">Resilience</div><div class="pair-desc">The tendency of a system to return to or remain within stable conditions, despite a change in forces acting upon the system</div></div><div class="pair"><div class="pair-head">Emergent Property</div><div class="pair-desc">A characteristic resulting from <u>interactions</u> among parts of a system, not individual components.</div></div></div>
+<div class="pairs"><div class="pair"><div class="pair-head">System Boundary</div><div class="pair-desc">The limit of a system, separating it from its surroundings/environment by specifying what is included and excluded from consideration.</div></div><div class="pair"><div class="pair-head">Feedback</div><div class="pair-desc">It alters the rate of change in a system. Positive feedback amplifies the change, while negative feedback abates the change.</div></div><div class="pair"><div class="pair-head">Tipping point</div><div class="pair-desc">When a system reaches a critical threshold, accumulated changes trigger a drastic shift into a different and often irreversible stable state.</div></div><div class="pair"><div class="pair-head">Resilience</div><div class="pair-desc">The tendency of a system to return to or remain within stable conditions, despite a change in forces acting upon the system.</div></div><div class="pair"><div class="pair-head">Emergent Property</div><div class="pair-desc">A characteristic resulting from <u>interactions</u> among parts of a system, not individual components.</div></div></div>
 <p class="note">The photograph is a starling murmuration: no bird is steering the flock, and no bird contains the shape. That is emergence.</p>
     </div>
     <div class="bleed-media cover"><img src="media/murmuration.jpeg" alt=""></div>
