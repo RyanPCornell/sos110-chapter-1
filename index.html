@@ -6993,6 +6993,12 @@ show(start);
   attends.forEach(function(sec){
     const id=sec.dataset.atId, CHAPTER=sec.dataset.atChapter;
     const URL_=(window.ATTENDANCE_URL||'').trim();
+    // Students submit through a Google Form when one is configured (fast, and
+    // Forms does the writing); ATTENDANCE_URL is still what the INSTRUCTOR's
+    // "Submit Attendance" calls to mail the roster — one request, no burst.
+    const FORM=window.ATTENDANCE_FORM||null;
+    const FORM_OK=!!(FORM && FORM.url && FORM.fields && FORM.fields.first
+                     && FORM.fields.last && FORM.fields.email);
     const bar=sec.querySelector('[data-at-bar]');
     const openBtn=sec.querySelector('[data-at-open]');
     const finBtn=sec.querySelector('[data-at-finalize]');
@@ -7089,6 +7095,42 @@ show(start);
         sendBtn.disabled=false; sendBtn.textContent='Submit';
         msgEl.className='at-msg err'; msgEl.textContent=msg;
       }
+      // ---- preferred path: ingest through a Google Form -------------------
+      // Google's own infrastructure absorbs the burst, so there is no script
+      // lock and no ~10-writes/second ceiling: 350 submissions land in seconds
+      // instead of two minutes, and no row can be clobbered because Forms — not
+      // code of ours — does the writing.
+      //
+      // The catch, and it is a real one: Forms sends no CORS headers, so the
+      // POST has to go out `no-cors` and the reply is opaque. We can tell that
+      // the request left the browser; we can never tell what the server said.
+      // Two consequences, both deliberate:
+      //   * SPREAD the sends. Load-testing showed a tight burst from one IP
+      //     losing ~8% to per-IP rate limiting, while the same 350 spread over
+      //     ~20s lost none — and a lecture hall shares a few NATed campus IPs.
+      //   * The slide's counter therefore means "submitted", not "saved". Check
+      //     it against the sheet; the confirmation email is the real receipt.
+      if(FORM_OK){
+        const p=new URLSearchParams();
+        p.set(FORM.fields.first, fn);
+        p.set(FORM.fields.last,  ln);
+        p.set(FORM.fields.email, em);
+        // the human-readable label ("MWF 9:05 am"), not the internal key — this
+        // column is read by a person at the end of the semester. TA routing uses
+        // the key, which the instructor's finalize call carries separately.
+        if(FORM.fields.section) p.set(FORM.fields.section, String(st.secLabel||st.sec||''));
+        if(FORM.fields.session) p.set(FORM.fields.session, String(st.session||''));
+        if(FORM.fields.chapter) p.set(FORM.fields.chapter, CHAPTER);
+        setTimeout(function(){
+          fetch(FORM.url, {method:'POST', mode:'no-cors', body:p})
+            .then(function(){ finish(null); })
+            .catch(function(){
+              fail('Could not reach the attendance form — check your connection and press Submit again.');
+            });
+        }, Math.random()*(FORM.spreadMs||6000));
+        return;
+      }
+
       if(!URL_){ finish('Recorded locally — your instructor has not finished setting up the attendance link yet.'); return; }
 
       // A roll call is a thundering herd: 300 browsers POST at once and Apps
@@ -7131,9 +7173,13 @@ show(start);
           ? 'Locked while this roll call is open — press Submit Attendance or Cancel to change section.'
           : 'Which section this roll call is for'; }
         openBtn.textContent = st.session ? 'Start attendance again' : 'Attendance';
-        if(!URL_){
+        if(!URL_ && !FORM_OK){
           statusEl.className='an-att-status warn';
-          statusEl.textContent='No attendance link set — add window.ATTENDANCE_URL to firebase-config.js (see ATTENDANCE-SETUP.md).';
+          statusEl.textContent='No attendance link set — add window.ATTENDANCE_FORM (or window.ATTENDANCE_URL) to firebase-config.js (see ATTENDANCE-SETUP.md).';
+        } else if(FORM_OK && !URL_){
+          // collection works; only the end-of-class roster email is missing
+          statusEl.className='an-att-status warn';
+          statusEl.textContent='Collecting through the form. Add window.ATTENDANCE_URL too if you want the roster emailed when you press Submit Attendance.';
         } else {
           statusEl.className='an-att-status';
           statusEl.innerHTML = open
