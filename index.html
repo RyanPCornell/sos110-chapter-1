@@ -56,6 +56,31 @@ h1,h2,h3,.heading{font-family:'Merriweather',Georgia,serif;}
 .bullets li::before{content:""; position:absolute; left:0; top:.5em; width:.5rem; height:.5rem;
   border-radius:50%; background:var(--accent,var(--green-light));}
 .bullets li strong{color:var(--forest);}
+/* works-cited small print (content_slide refs=): sits under the content, set
+   small and muted with a hairline rule and a hanging indent, so a real citation
+   can appear on the slide without competing with the teaching text */
+.refs{margin-top:.9rem; padding-top:.5rem; border-top:1px solid var(--line);}
+/* a cited slide carries an extra block, so tighten its rhythm to keep the
+   citation above the fold on a 16:9 projector */
+.slide.has-refs .bullets{gap:.5rem;}
+.slide.has-refs .lead{margin-bottom:.8rem;}
+.slide.has-refs .heading{margin-bottom:.75rem;}
+.refs p{font-size:clamp(.6rem,.92vw,.72rem); line-height:1.4; color:var(--muted);
+  padding-left:1.15em; text-indent:-1.15em; margin-top:.3rem;}
+.refs p:first-child{margin-top:0;}
+.refs em{font-style:italic;}
+/* sub-bullet (authored as "- text"): indented under its parent, a shade smaller,
+   hollow marker so the hierarchy reads at projector distance */
+.bullets li.sub{padding-left:3rem; font-size:clamp(.82rem,1.32vw,.95rem); color:#48594f;
+  margin-top:-.25rem;}
+.bullets li.sub::before{left:1.55rem; top:.55em; width:.42rem; height:.42rem;
+  background:transparent; border:2px solid var(--accent,var(--green-light));}
+/* staged reveal (content_slide staged=True): fade each item in on a clicker
+   press. Opacity, not display, so the space is reserved up front and nothing
+   reflows as items appear. */
+.stage-item{opacity:0; transition:opacity .3s ease;}
+.stage-item.shown{opacity:1;}
+@media (prefers-reduced-motion:reduce){ .stage-item{transition:none;} }
 .note{margin-top:.85rem; padding:.62rem .95rem; background:var(--pale); border-left:3px solid var(--green);
   border-radius:0 8px 8px 0; font-size:clamp(.8rem,1.25vw,.92rem); color:#3a4a43; font-style:italic;}
 .col-media{height:100%; display:flex; align-items:center;}
@@ -1365,6 +1390,15 @@ img.bleed{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
 @keyframes pollpop{from{transform:scale(.55); opacity:0;} to{transform:scale(1); opacity:1;}}
 .poll-opt.correct{border-color:var(--opt,var(--accent));
   box-shadow:0 0 0 3px var(--opt,var(--accent)) inset, 0 6px 18px rgba(20,40,30,.18);}
+/* sources line, uncovered together with the answer */
+.poll-refs{max-width:1060px; width:100%; margin:.55rem auto 0; padding-top:.4rem;
+  border-top:1px solid var(--line); font-size:clamp(.6rem,.95vw,.72rem); line-height:1.45;
+  color:var(--muted); font-style:italic;}
+.poll-refs[hidden]{display:none;}
+/* concealed: the tally is hidden until the instructor reveals it */
+.slide.poll.concealed .poll-opt-fill{width:0 !important;}
+.slide.poll.concealed .poll-opt-count,
+.slide.poll.concealed .poll-opt-pct{visibility:hidden;}
 .poll-mid{flex:1; min-height:0; display:flex; align-items:center; gap:clamp(1rem,3vw,2.6rem);
   max-width:1140px; width:100%; margin:0 auto;}
 .poll-mid .poll-opts{flex:1.35 1 0;}
@@ -1961,8 +1995,7 @@ img.bleed{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
       <h2 class="heading">Planetary Boundaries</h2>
       <p class="pb-lead">Earth-system scientists have mapped <strong>nine processes</strong> that hold the
         planet in the stable state civilization grew up in. Each has an estimated boundary; stay inside all
-        nine and we stay in the <strong>safe operating space for humanity</strong>. As of the 2023
-        assessment, <strong>six of the nine have been crossed</strong>.</p>
+        nine and we stay in the <strong>safe operating space for humanity</strong>.</p>
     </div>
     <div class="pb-body">
       <div class="pb-left">
@@ -3657,9 +3690,9 @@ img.bleed{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
       if(!nodes.length) v='Start by dragging in one thing you actually care about. Then ask what it touches.';
       else if(!(cnt.soc&&cnt.eco&&cnt.tec)) v='Right now this is a <em>part</em> of a system, not a system. What is missing from '+
         (!cnt.soc?'the <b>social</b>':(!cnt.eco?'the <b>ecological</b>':'the <b>technical</b>'))+' side?';
-      else if(!cross) v='Three systems sitting on the same page are not yet interacting. Switch to <b>Connect</b> and draw an arrow between two different colours.';
+      else if(!cross) v='Three systems sitting on the same page are not yet interacting. Switch to <b>Connect</b> and draw an arrow between two different colors.';
       else if(!loopsCache.length) v='Good — the systems are talking. But nothing comes back around yet, so nothing can amplify or self-correct. Close a loop.';
-      else if(!triLoop) v='You have feedback. Now try to close a loop that passes through <b>all three</b> colours: that is a socio-ecological-technical system.';
+      else if(!triLoop) v='You have feedback. Now try to close a loop that passes through <b>all three</b> colors: that is a socio-ecological-technical system.';
       else v='<b>That is a SET.</b> Social, ecological and technical components in a loop that feeds back on itself — which means it can amplify, absorb, or tip. Shock it and see which.';
       verdictEl.innerHTML=v;
       report={cnt:cnt, cross:cross, loops:loopsCache, tri:triLoop, checks:checks, verdict:v};
@@ -3989,13 +4022,26 @@ img.bleed{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
 </div>
 
 <script>
+// A game slide's inline script runs BEFORE this one (slides are emitted above the
+// shared script tag), so whichever gets there first creates the promise and the
+// other reuses it. POLL_JS resolves it once the live backend is ready.
+if(!window.__deckLiveReady){
+  window.__deckLiveReady = new Promise(function(res){ window.__deckLiveResolve = res; });
+}
 const slides = Array.from(document.querySelectorAll('.slide'));
 let cur = 0;
 const progress = document.getElementById('progress');
 const counter  = document.getElementById('counter');
 const menu = document.getElementById('menu');
 
-function show(i){
+// ── staged reveals ─────────────────────────────────────────────────────────
+// A slide can hold .stage-item elements that the clicker uncovers one at a
+// time before moving on. Slides without them are unaffected.
+function stageItems(s){ return Array.prototype.slice.call(s.querySelectorAll('.stage-item')); }
+function stageShown(s){ return stageItems(s).filter(function(e){ return e.classList.contains('shown'); }).length; }
+function setStage(s, n){ stageItems(s).forEach(function(e, i){ e.classList.toggle('shown', i < n); }); }
+
+function show(i, back){
   i = Math.max(0, Math.min(slides.length-1, i));
   slides[cur].classList.remove('active');
   cur = i;
@@ -4003,14 +4049,26 @@ function show(i){
   s.classList.add('active');
   const f = s.querySelector('iframe[data-src]');
   if(f && !f.src){ f.src = f.getAttribute('data-src'); }
+  // arriving forward starts a staged slide covered; stepping back into one
+  // shows everything, so you don't have to click through it again
+  const st = stageItems(s);
+  if(st.length){ setStage(s, back ? st.length : 0); }
   progress.style.width = ((cur+1)/slides.length*100)+'%';
   var ac = (getComputedStyle(s).getPropertyValue('--accent') || '').trim();
   progress.style.background = ac || 'var(--green-light)';
   counter.textContent = (cur+1)+' / '+slides.length;
   location.hash = 'slide-'+(cur+1);
 }
-function next(){ show(cur+1); }
-function prev(){ show(cur-1); }
+function next(){
+  const s = slides[cur], n = stageItems(s).length;
+  if(n){ const k = stageShown(s); if(k < n){ setStage(s, k + 1); return; } }
+  show(cur+1);
+}
+function prev(){
+  const s = slides[cur];
+  if(stageItems(s).length){ const k = stageShown(s); if(k > 0){ setStage(s, k - 1); return; } }
+  show(cur-1, true);
+}
 
 document.addEventListener('keydown', e=>{
   if(menu.classList.contains('open')){ if(e.key==='Escape') toggleMenu(false); return; }
@@ -4033,6 +4091,7 @@ slides.forEach(s=>s.classList.remove('active'));
 show(start);
 </script>
 <script src="firebase-config.js?v=50bb80fa2c"></script>
+<script>if(new URLSearchParams(location.search).has("demo"))window.FIREBASE_CONFIG={apiKey:"YOUR_API_KEY"};</script>
 <script type="module">
 (async function(){
   const HOST = new URLSearchParams(location.search).has('host');
@@ -4049,16 +4108,19 @@ show(start);
   const splitdollars = Array.from(document.querySelectorAll('.slide.splitdollar'));
   const endows = Array.from(document.querySelectorAll('.slide.endow'));
   const captrades = Array.from(document.querySelectorAll('.slide.captrade'));
+  const inspects = Array.from(document.querySelectorAll('.slide.inspect'));
   const qafeeds = Array.from(document.querySelectorAll('.slide.qa'));
   const gridmixes = Array.from(document.querySelectorAll('.slide.gridmix'));
   const paybacks = Array.from(document.querySelectorAll('.slide.payback'));
   const shifts = Array.from(document.querySelectorAll('.slide.shift'));
   const guessembeds = Array.from(document.querySelectorAll('.guess-embed'));
   const attends = Array.from(document.querySelectorAll('[data-at-id]'));
+  const games = Array.from(document.querySelectorAll('[data-game-id]'));  // class_games.py
   if(!polls.length && !clouds.length && !probpolls.length && !dpolls.length && !commons.length
      && !guesses.length && !heatmaps.length && !rankings.length && !spectrums.length && !dollars.length
      && !captrades.length && !qafeeds.length && !gridmixes.length && !paybacks.length && !shifts.length
-     && !endows.length && !splitdollars.length && !guessembeds.length && !attends.length) return;
+     && !endows.length && !splitdollars.length && !guessembeds.length && !inspects.length
+     && !attends.length && !games.length) return;
 
   // ---- pick a backend -----------------------------------------------------
   // Simple counts API (poll, wordcloud, dpoll votes): subscribe / bump / reset
@@ -4167,6 +4229,15 @@ show(start);
     }catch(err){ backend=localBackend(); status='offline'; console.warn('[interactive] Firebase load failed, using local backend', err); }
   } else { backend=localBackend(); status='local'; }
 
+  // ── publish the live backend ────────────────────────────────────────────
+  // Bespoke multiplayer slides (see class_games.py) await this instead of
+  // re-implementing sharding, Firebase loading and the ?host convention:
+  //   window.__deckLiveReady.then(({backend, HOST}) => { … })
+  try{
+    window.__deckLive = {backend:backend, status:status, HOST:HOST};
+    if(window.__deckLiveResolve) window.__deckLiveResolve(window.__deckLive);
+  }catch(e){}
+
   const navKeys=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' ','PageUp','PageDown','Home','End'];
 
   // ---- wire each poll -----------------------------------------------------
@@ -4248,6 +4319,10 @@ show(start);
         let shown=false;
         function setReveal(on){
           shown=on; answerBox.hidden=!on; sec.classList.toggle('revealed',on);
+          // a concealed poll also uncovers its bars/percentages on reveal
+          if(sec.dataset.pollConceal) sec.classList.toggle('concealed', !on);
+          var refsEl=sec.querySelector('[data-poll-refs]');
+          if(refsEl) refsEl.hidden=!on;
           opts.forEach((b,i)=>b.classList.toggle('correct', on && i===ansIdx));
           revealBtn.textContent = on ? 'Hide answer' : 'Reveal answer';
           revealBtn.setAttribute('aria-expanded', on?'true':'false');
@@ -4652,28 +4727,52 @@ show(start);
   //     health, gameId, collapsed, players:{pk:name}, choices:{rN:{pk:amt}},
   //     hist:{rN:{total,cap,sust,mult,zone,health,coopPer,coopEarn}} }
   const CM_SCEN={
-    fishing:{name:'The Fishing Village', icon:'🎣', res:'🐟', color:'#0077b6',
-      grad:'linear-gradient(180deg,#48cae4,#023e8a)',
+    fishing:{name:'The Fishing Village', res:'fish', color:'#4a7a8e',
+      grad:'linear-gradient(180deg,#c6dae5,#5e88a1)',
       desc:'You are a fisher in a coastal village. Each season you decide how many fish to harvest from the community lake. It supports a limited harvest — take too many and the population collapses for everyone.',
       prompt:'How many fish will you harvest this season?', resName:'Fish population', unit:'fish', unitValue:100, max:10},
-    pasture:{name:'The Shared Pasture', icon:'🐄', res:'🌿', color:'#2d6a4f',
-      grad:'linear-gradient(180deg,#74c69d,#1b4332)',
+    pasture:{name:'The Shared Pasture', res:'grass', color:'#4a7a5e',
+      grad:'linear-gradient(180deg,#cfe1d4,#63917a)',
       desc:'You are a farmer grazing cattle on shared common land. The pasture supports a limited herd — overgraze it and the grass never recovers, leaving every farmer with barren land.',
       prompt:'How many cattle will you graze on the commons?', resName:'Pasture health', unit:'cattle', unitValue:150, max:8},
-    emissions:{name:'The Climate Summit', icon:'🌍', res:'🌡️', color:'#7209b7',
-      grad:'linear-gradient(180deg,#c77dff,#240046)',
+    emissions:{name:'The Climate Summit', res:'heat', color:'#7a5f8a',
+      grad:'linear-gradient(180deg,#ded5e4,#7d6b8f)',
       desc:'You represent a nation at a climate summit. Emitting more carbon grows your economy — but if global emissions run too high, climate damage devastates every nation equally.',
       prompt:'How many carbon units will your nation emit this year?', resName:'Atmospheric stability', unit:'CO₂ units', unitValue:120, max:10},
-    bandwidth:{name:'The Office Network', icon:'📡', res:'💻', color:'#0f3460',
-      grad:'linear-gradient(180deg,#1e6091,#0d1b2a)',
+    bandwidth:{name:'The Office Network', res:'screen', color:'#4a6a86',
+      grad:'linear-gradient(180deg,#d0dae4,#5f7a8e)',
       desc:'Your office shares one internet connection. Streaming and downloads help you — but if everyone maxes out, the network slows to a crawl for the whole office.',
       prompt:'How many Mbps of bandwidth will you consume?', resName:'Network speed', unit:'Mbps', unitValue:80, max:12},
-    forest:{name:'The Amazon Rainforest', icon:'🌳', res:'🌲', color:'#1b4332',
-      grad:'linear-gradient(180deg,#40916c,#081c15)',
+    forest:{name:'The Amazon Rainforest', res:'pine', color:'#3f7a4f',
+      grad:'linear-gradient(180deg,#cee0cc,#5f8d5e)',
       desc:'You run a logging company in the Amazon. Clearing land generates revenue — but destroy too much forest and biodiversity collapse and climate feedbacks devastate the whole region.',
       prompt:'How many hectares (×1,000) will you clear this year?', resName:'Forest coverage', unit:'hectares ×1k', unitValue:200, max:8}
   };
+  // Flat cream-on-ink marks rather than emoji, so the pond is drawn in the same
+  // hand it draws its charts in. Cream fill + dark outline reads on both the pale
+  // top of the wash and the darker water below.
+  const CM_SPRITE={
+    fish:'<svg viewBox="0 0 26 14" aria-hidden="true">'
+      +'<path class="sp" d="M4.4 7 L0.8 3.4 L1.9 7 L0.8 10.6 Z"/>'
+      +'<path class="sp" d="M4 7 Q9 1.6 16.5 2.6 Q23 3.6 25 7 Q23 10.4 16.5 11.4 Q9 12.4 4 7 Z"/>'
+      +'<circle class="sp-d" cx="20.2" cy="6.1" r=".95"/></svg>',
+    grass:'<svg viewBox="0 0 20 17" aria-hidden="true">'
+      +'<path class="sp" d="M10 16.4 Q7.4 9.4 4.6 3.6 Q8 8.4 11 16.4 Z"/>'
+      +'<path class="sp" d="M10 16.4 Q9.4 9 9.8 2.2 Q11.6 9 11.4 16.4 Z"/>'
+      +'<path class="sp" d="M10 16.4 Q12.4 9.6 15.4 4.4 Q12.6 9.6 11.2 16.4 Z"/></svg>',
+    heat:'<svg viewBox="0 0 12 19" aria-hidden="true">'
+      +'<path class="sp" d="M6 1.6 A2.3 2.3 0 0 1 8.3 3.9 V10.6 A3.8 3.8 0 1 1 3.7 10.6 V3.9 A2.3 2.3 0 0 1 6 1.6 Z"/>'
+      +'<circle class="sp-d" cx="6" cy="14.1" r="1.7"/></svg>',
+    screen:'<svg viewBox="0 0 22 16" aria-hidden="true">'
+      +'<path class="sp" d="M7.6 15.2 H14.4 L13.4 12.6 H8.6 Z"/>'
+      +'<rect class="sp" x="1" y="1" width="20" height="11.8" rx="1.6"/></svg>',
+    pine:'<svg viewBox="0 0 16 20" aria-hidden="true">'
+      +'<rect class="sp" x="6.9" y="12.8" width="2.2" height="6" rx=".6"/>'
+      +'<path class="sp" d="M8 1.4 L12.6 8.2 H3.4 Z"/>'
+      +'<path class="sp" d="M8 6.4 L13.7 14 H2.3 Z"/></svg>'
+  };
   const CM_FMT = n => '$'+Math.round(n).toLocaleString('en-US');
+  const CMQ = new URLSearchParams(location.search);
 
   commons.forEach(function(sec){
     const id = sec.dataset.cmId;
@@ -4690,10 +4789,15 @@ show(start);
       submitBtn=el('[data-cm-submit]'), revealBox=el('[data-cm-reveal]'),
       zoneEl=el('[data-cm-zone]'), revLines=el('[data-cm-revlines]'),
       meEl=el('[data-cm-me]'), board=el('[data-cm-board]'),
+      dist=el('[data-cm-dist]'), youLbl=el('[data-cm-youlbl]'), youVal=el('[data-cm-youval]'),
+      avgVal=el('[data-cm-avgval]'), histo=el('[data-cm-histo]'),
       boardTitle=el('[data-cm-boardtitle]'), boardRows=el('[data-cm-boardrows]'),
       water=el('[data-cm-water]'), fishBox=el('[data-cm-fish]'),
       poolNum=el('[data-cm-poolnum]'), poolLbl=el('[data-cm-poollbl]'), capEl=el('[data-cm-cap]'),
       hist=el('[data-cm-hist]'), histTitle=el('[data-cm-histtitle]'), histBars=el('[data-cm-histbars]'),
+      picks=el('[data-cm-picks]'), picksTitle=el('[data-cm-pickstitle]'),
+      picksSub=el('[data-cm-pickssub]'), picksSvg=el('[data-cm-picksvg]'),
+      summary=el('[data-cm-summary]'), sumSvg=el('[data-cm-sumsvg]'), sumChips=el('[data-cm-sumchips]'),
       banner=el('[data-cm-banner]');
     sec.addEventListener('keydown', e=>{ if(navKeys.indexOf(e.key)>-1) e.stopPropagation(); });
     if(HOST) sec.classList.add('host');
@@ -4722,6 +4826,31 @@ show(start);
       const amt=roundChoices(r)[who]; return amt===undefined?0:amt*S().unitValue*e.mult; }
     function totalEarned(who){ let t=0; for(let r=1;r<=(state.round||0);r++) t+=earned(who,r); return t; }
 
+    /* The arithmetic that ends a round lives here rather than inside the host
+       button, so the self-running demo plays the real game instead of an
+       imitation of it. */
+    function roundVerdict(r){
+      const ch=roundChoices(r), n=nPlayers();
+      if(!n) return null;
+      let total=0; Object.keys(ch).forEach(k=>{ total+=ch[k]; });
+      const h=state.health===undefined?1:state.health;
+      const cap=n*S().max*h, sust=cap*0.4;
+      let mult, zone, h2;
+      if(total<=sust){ mult=1; zone='green'; h2=Math.min(1, h*1.08); }
+      else if(total<=cap){
+        const raw=(cap-total)/(cap-sust);
+        mult=Math.round(Math.max(0,Math.pow(raw,1.5))*1000)/1000;
+        zone= mult>0.4 ? 'yellow' : 'orange';
+        const overshoot=(total-sust)/Math.max(1e-9,cap-sust);
+        h2=Math.max(0.05, h*(1-overshoot*0.35));
+      } else { mult=0; zone='red'; h2=Math.max(0.05, h*0.35); }
+      h2=Math.round(h2*10000)/10000;
+      const coopPer=Math.floor(sust/n), coopEarn=Math.round(coopPer*S().unitValue*100)/100;
+      return {collapsed:h2<=0.05, health:h2,
+        entry:{total:total, cap:Math.round(cap*10)/10, sust:Math.round(sust*10)/10,
+               mult:mult, zone:zone, health:h2, coopPer:coopPer, coopEarn:coopEarn}};
+    }
+
     function theme(){
       sec.style.setProperty('--cm-color', S().color);
       water.style.background = S().grad;
@@ -4739,14 +4868,15 @@ show(start);
       const iconKey = S().res+':'+nIcons;
       if(fishBox.dataset.k!==iconKey){
         fishBox.dataset.k=iconKey; fishBox.innerHTML='';
-        for(let i=0;i<nIcons;i++){ const s=document.createElement('span'); s.textContent=S().res;
+        for(let i=0;i<nIcons;i++){ const s=document.createElement('span'); s.innerHTML=CM_SPRITE[S().res]||'';
           s.style.animationDelay=(-Math.random()*2.6).toFixed(2)+'s'; fishBox.appendChild(s); }
       }
       sec.classList.toggle('dead', !!state.collapsed);
     }
     function renderHist(){
       const rounds=[]; for(let r=1;r<=(state.round||0);r++){ if(histEntry(r)) rounds.push([r,histEntry(r)]); }
-      hist.hidden=!rounds.length; histTitle.textContent=S().resName+', round by round';
+      hist.hidden=!rounds.length || (state.phase||'idle')==='final';
+      histTitle.textContent=S().resName+', round by round';
       if(!rounds.length){ histBars.innerHTML=''; return; }
       histBars.innerHTML='';
       function bar(lbl,frac,cls){ const w=document.createElement('div'); w.className='cm-hbar'+(cls?' '+cls:'');
@@ -4756,6 +4886,190 @@ show(start);
         histBars.appendChild(w); }
       bar('start',1);
       rounds.forEach(e=>bar('R'+e[0], e[1].health, e[1].health<=0.05?'dead':''));
+    }
+    // How many people chose each amount in the last revealed round. The choices
+    // are integers on a 0..max slider, so every possible answer gets its own
+    // column — including the ones nobody picked, which is itself the finding.
+    // Only a REVEALED round is ever drawn: the round in play stays secret.
+    function lastRevealed(){ let last=0;
+      for(let r=1;r<=(state.round||0);r++){ if(histEntry(r)) last=r; }
+      return last; }
+    function renderPicks(){
+      const r=lastRevealed();
+      if(!r || (state.phase||'idle')==='final'){ picks.hidden=true; picksSvg.innerHTML=''; return; }
+      picks.hidden=false;
+      const ch=roundChoices(r), e=histEntry(r), MX=S().max;
+      const counts=new Array(MX+1).fill(0);
+      let n=0, sum=0;
+      Object.keys(ch).forEach(function(k){
+        const v=Math.max(0, Math.min(MX, Math.round(ch[k])));
+        counts[v]++; n++; sum+=ch[k];
+      });
+      const safeMax = (e && e.coopPer!==undefined) ? e.coopPer : null;   // per-person sustainable share
+      const mine = (!HOST) ? myChoice(r) : null;
+      const myV = (mine===null) ? -1 : Math.max(0, Math.min(MX, Math.round(mine)));
+
+      picksTitle.textContent = 'What the class chose · Round '+r;
+
+      const W=400, PADL=16, PADR=16, BASE=112, TOP=34;
+      const nb=MX+1, plotW=W-PADL-PADR, slot=plotW/nb,
+            bw=Math.min(slot*0.74, 42), peak=Math.max.apply(null, counts.concat([1]));
+      let sv='<defs><filter id="cmPk-'+id+'" x="-4%" y="-4%" width="108%" height="108%">'
+        +'<feTurbulence type="fractalNoise" baseFrequency="0.028" numOctaves="2" seed="5" result="n"/>'
+        +'<feDisplacementMap in="SourceGraphic" in2="n" scale="1.2" xChannelSelector="R" yChannelSelector="G"/>'
+        +'</filter></defs><g filter="url(#cmPk-'+id+')">';
+      counts.forEach(function(c,i){
+        const h=c ? Math.max((c/peak)*(BASE-TOP), 3) : 2.5,
+              x=PADL+i*slot+(slot-bw)/2, y=BASE-h;
+        const cls = !c ? 'empty' : ((safeMax!==null && i>safeMax) ? 'over' : '');
+        sv+='<rect class="cm-pk-bar'+(cls?' '+cls:'')+(i===myV?' me':'')+'" x="'+x.toFixed(1)
+          +'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="2"/>';
+        if(c) sv+='<text class="cm-pk-cnt" x="'+(x+bw/2).toFixed(1)+'" y="'+(y-4).toFixed(1)+'">'+c+'</text>';
+      });
+      sv+='<path class="cm-pk-axis" d="M'+PADL+' '+BASE+' H'+(W-PADR)+'"/></g>';
+      // one tick per possible answer
+      counts.forEach(function(c,i){
+        sv+='<text class="cm-pk-x" x="'+(PADL+i*slot+slot/2).toFixed(1)+'" y="'+(BASE+15)+'">'+i+'</text>';
+      });
+      // the line between "kept it alive" and "took more than it could give"
+      if(safeMax!==null && safeMax<MX){
+        const lx=PADL+(safeMax+1)*slot;
+        sv+='<path class="cm-pk-line" d="M'+lx.toFixed(1)+' 16 V'+BASE+'"/>';
+        const right = lx < W*0.62;
+        sv+='<text class="cm-pk-lbl" x="'+(right?lx+4:lx-4).toFixed(1)+'" y="13" text-anchor="'
+          +(right?'start':'end')+'">sustainable share: '+safeMax+' or less</text>';
+      }
+      if(myV>=0) sv+='<text class="cm-pk-you" x="'+(PADL+myV*slot+slot/2).toFixed(1)+'" y="'+(BASE+29)+'">you</text>';
+      picksSvg.innerHTML=sv;
+      picksSub.textContent = n + (n===1?' player':' players')
+        + (n ? ' · average ' + (sum/n).toFixed(1) + ' ' + S().unit + ' each' : '');
+    }
+
+    // ── end-of-game debrief ───────────────────────────────────────────────────
+    // Per-round behaviour, which is what the class can actually argue about
+    // afterwards: what people took, whether the safe level moved under them,
+    // and how many stayed inside it.
+    function roundStats(){
+      const out=[];
+      for(let r=1;r<=(state.round||0);r++){
+        const e=histEntry(r); if(!e) continue;
+        const ch=roundChoices(r), ks=Object.keys(ch);
+        let sum=0, within=0;
+        ks.forEach(function(k){ sum+=ch[k]; if(e.coopPer!==undefined && ch[k]<=e.coopPer) within++; });
+        out.push({r:r, n:ks.length, avg:ks.length?sum/ks.length:0,
+                  coop:(e.coopPer===undefined?null:e.coopPer),
+                  within:ks.length?within/ks.length:null, health:e.health});
+      }
+      return out;
+    }
+    function playedKeys(){
+      const seen={};
+      for(let r=1;r<=(state.round||0);r++){
+        const c=roundChoices(r); Object.keys(c).forEach(function(k){ seen[k]=1; });
+      }
+      let ks=Object.keys(players()).filter(function(k){ return seen[k]; });
+      return ks.length ? ks : Object.keys(players());
+    }
+    function takeTotal(who){ let t=0;
+      for(let r=1;r<=(state.round||0);r++){ const v=roundChoices(r)[who]; if(v!==undefined) t+=v; }
+      return t; }
+    function renderSummary(){
+      const R=roundStats();
+      if((state.phase||'idle')!=='final' || !R.length){ summary.hidden=true; return; }
+      summary.hidden=false;
+
+      const W=640, PADL=44, PADR=18, BASE=112, TOP=32, nR=R.length;
+      const plotW=W-PADL-PADR, slot=plotW/nR, bw=Math.min(slot*0.42, 38);
+      let top=0; R.forEach(function(d){ top=Math.max(top, d.avg, d.coop||0); });
+      const ymax=Math.max(1, top)*1.2, sy=function(v){ return BASE-(v/ymax)*(BASE-TOP); };
+      const cx=function(i){ return PADL+i*slot+slot/2; };
+
+      let sv='<defs><filter id="cmSm-'+id+'" x="-3%" y="-3%" width="106%" height="106%">'
+        +'<feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="2" seed="11" result="n"/>'
+        +'<feDisplacementMap in="SourceGraphic" in2="n" scale="1.2" xChannelSelector="R" yChannelSelector="G"/>'
+        +'</filter></defs>';
+      // legend, above the plot
+      sv+='<rect class="cm-sm-bar" x="'+PADL+'" y="6" width="14" height="9" rx="2"/>'
+        + '<text class="cm-sm-leg" x="'+(PADL+20)+'" y="14">average taken</text>'
+        + '<path class="cm-sm-line" d="M'+(PADL+128)+' 11 H'+(PADL+150)+'"/>'
+        + '<text class="cm-sm-leg" x="'+(PADL+156)+'" y="14">what the resource could sustain</text>';
+      // y gridlines
+      [0, ymax/2, ymax].forEach(function(v){
+        sv+='<path class="cm-sm-grid" d="M'+PADL+' '+sy(v).toFixed(1)+' H'+(W-PADR)+'"/>'
+          + '<text class="cm-sm-y" x="'+(PADL-7)+'" y="'+(sy(v)+3.5).toFixed(1)+'" text-anchor="end">'
+          + v.toFixed(v<10?1:0)+'</text>';
+      });
+      sv+='<g filter="url(#cmSm-'+id+')">';
+      R.forEach(function(d,i){
+        const y=sy(d.avg), h=Math.max(BASE-y, 2);
+        sv+='<rect class="cm-sm-bar" x="'+(cx(i)-bw/2).toFixed(1)+'" y="'+y.toFixed(1)
+          +'" width="'+bw.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="2"/>';
+      });
+      sv+='<path class="cm-sm-axis" d="M'+PADL+' '+BASE+' H'+(W-PADR)+'"/></g>';
+      // the safe level, which shrinks as the resource is damaged
+      const pts=R.filter(function(d){ return d.coop!==null; });
+      if(pts.length){
+        let dPath='';
+        R.forEach(function(d,i){ if(d.coop===null) return;
+          dPath += (dPath?' L':'M')+cx(i).toFixed(1)+' '+sy(d.coop).toFixed(1); });
+        sv+='<path class="cm-sm-line" d="'+dPath+'"/>';
+        R.forEach(function(d,i){ if(d.coop===null) return;
+          sv+='<circle class="cm-sm-dot" cx="'+cx(i).toFixed(1)+'" cy="'+sy(d.coop).toFixed(1)+'" r="2.6"/>'; });
+      }
+      R.forEach(function(d,i){
+        sv+='<text class="cm-sm-val" x="'+cx(i).toFixed(1)+'" y="'+(sy(d.avg)-5).toFixed(1)+'">'
+          + d.avg.toFixed(1)+'</text>'
+          + '<text class="cm-sm-x" x="'+cx(i).toFixed(1)+'" y="'+(BASE+16)+'">Round '+d.r+'</text>'
+          + '<text class="cm-sm-h" x="'+cx(i).toFixed(1)+'" y="'+(BASE+31)+'">'
+          + Math.round(d.health*100)+'% left</text>';
+      });
+      sv+='<text class="cm-sm-note" x="'+(W-PADR)+'" y="'+(BASE+43)+'">'
+        + '% = '+S().resName.toLowerCase()+' still left</text>';
+      sumSvg.innerHTML=sv;
+
+      // ── the chips ───────────────────────────────────────────────────────────
+      const uv=S().unitValue, ks=playedKeys(), nP=ks.length;
+      function chip(k,v,c){ return '<div class="cm-sum-chip"><span class="k">'+k+'</span>'
+        + '<span class="v">'+v+'</span><span class="c">'+c+'</span></div>'; }
+      let chips='';
+
+      // 1 — did restraint hold, or erode?
+      const w0=R[0].within, wN=R[nR-1].within;
+      if(w0!==null && wN!==null){
+        chips += (nR===1)
+          ? chip('Stayed within the limit', Math.round(w0*100)+'%', 'of players, in the one round played')
+          : chip('Stayed within the limit', Math.round(w0*100)+'% → '+Math.round(wN*100)+'%',
+              'of players, round 1 → round '+R[nR-1].r);
+      }
+      // 2 — the cost of the trap. If everyone had held to the share the resource
+      // could carry at full health, health never falls, so that share holds all
+      // game and the counterfactual is just share x value x rounds x players.
+      const idealPer=Math.floor(S().max*0.4);
+      const idealTotal=idealPer*uv*nR*nP;
+      let actualTotal=0; ks.forEach(function(k){ actualTotal+=totalEarned(k); });
+      const gap=idealTotal-actualTotal;
+      chips+=chip(gap>0?'Left on the table':'Earned above the safe path',
+        CM_FMT(Math.abs(gap)),
+        CM_FMT(actualTotal)+' earned vs '+CM_FMT(idealTotal)+' if everyone had held to '
+        + idealPer+' '+S().unit+' a round');
+      // 3 — did taking more actually pay? Thirds need enough players to mean much.
+      if(nP>=6){
+        const arr=ks.map(function(k){ return {take:takeTotal(k), earn:totalEarned(k)}; });
+        arr.sort(function(a,b){ return b.take-a.take; });
+        const q=Math.max(1, Math.floor(arr.length/3));
+        const mean=function(list){ let t=0; list.forEach(function(o){ t+=o.earn; }); return t/list.length; };
+        const hi=mean(arr.slice(0,q)), lo=mean(arr.slice(-q));
+        chips+=chip('Did taking more pay?', CM_FMT(hi)+' vs '+CM_FMT(lo),
+          'average earnings of the top third of takers vs the bottom third');
+      }
+      // 4 — students only: where you sat against the room
+      if(!HOST && players()[pk]!==undefined){
+        const myTake=takeTotal(pk), rPlayed=nR||1;
+        let allTake=0; ks.forEach(function(k){ allTake+=takeTotal(k); });
+        chips+=chip('You took', (myTake/rPlayed).toFixed(1)+' a round',
+          'the class averaged '+(nP?(allTake/nP/rPlayed).toFixed(1):'—')+' '+S().unit);
+      }
+      sumChips.innerHTML=chips;
     }
     function renderBoard(){
       const ph=state.phase||'idle';
@@ -4768,49 +5082,105 @@ show(start);
           +nameOf(k)+'</span></div>').join('');
         if(ks.length>14) roster+='<div class="cm-brow"><span class="nm" style="color:var(--muted)">…and '+(ks.length-14)+' more</span></div>';
         boardRows.innerHTML = roster || '<div class="cm-brow"><span class="nm" style="color:var(--muted)">No one yet…</span></div>';
+        boardRows.hidden=false; dist.hidden=true;
         return;
       }
-      boardTitle.textContent = ph==='final' ? '🏆 Final standings' : 'Leaderboard — total earnings';
-      const lastDone = histEntry(state.round||0) ? (state.round||0)
-        : Math.max(0,(state.round||0)-1);
-      const rows=Object.keys(players()).map(k=>({k:k, name:nameOf(k), tot:totalEarned(k),
-        take:histEntry(lastDone)? roundChoices(lastDone)[k] : undefined}));
-      rows.sort((a,b)=> b.tot-a.tot || a.name.localeCompare(b.name));
-      // big classes: top 10 + your own row (with true rank) + a "+N more" line
-      const rowHtml=(r,i)=>'<div class="cm-brow'+(r.k===pk?' me':'')+'">'
-        +'<span class="rk">'+(i+1)+'.</span><span class="nm">'+r.name+'</span>'
-        +(r.take!==undefined?'<span class="tk">took '+r.take+'</span>':'')
-        +'<span class="er">'+CM_FMT(r.tot)+'</span></div>';
-      let html;
-      if(rows.length<=12){ html=rows.map(rowHtml).join(''); }
-      else {
-        html=rows.slice(0,10).map(rowHtml).join('');
-        const meIdx=rows.findIndex(r=>r.k===pk);
-        if(meIdx>=10) html+=rowHtml(rows[meIdx], meIdx);
-        const others=rows.length-10-(meIdx>=10?1:0);
-        if(others>0) html+='<div class="cm-brow"><span class="nm" style="color:var(--muted)">…and '+others+' more players</span></div>';
+      // No ranking table: a leaderboard invites "who won", when the point is that
+      // the class as a whole did worse than it could have. Show where YOU sit
+      // against the class average, and how the whole class is spread.
+      boardTitle.textContent = ph==='final' ? 'Final results' : 'Where the class stands';
+      boardRows.hidden=true; dist.hidden=false;
+      // Count only students who actually submitted a choice in a played round.
+      // Someone sitting in the roster without ever playing would otherwise sit at
+      // $0 and drag the class average down — and it keeps the figure honest if a
+      // stale entry ever lingers in the roster.
+      const playedSet={};
+      for(let rr=1; rr<=(state.round||0); rr++){
+        const c=roundChoices(rr); Object.keys(c).forEach(function(k){ playedSet[k]=1; });
       }
-      boardRows.innerHTML=html;
+      let ks=Object.keys(players()).filter(function(k){ return playedSet[k]; });
+      if(!ks.length) ks=Object.keys(players());
+      const vals=ks.map(function(k){ return totalEarned(k); });
+      const nP=vals.length;
+      const sum=vals.reduce((a,b)=>a+b,0);
+      const avg=nP? sum/nP : 0;
+      const mine=(!HOST && pk && players()[pk]!==undefined) ? totalEarned(pk) : null;
+      youLbl.textContent = (mine===null) ? 'Class total' : 'You earned';
+      youVal.textContent = (mine===null) ? CM_FMT(sum) : CM_FMT(mine);
+      avgVal.textContent = CM_FMT(avg);
+
+      // histogram of earnings — a pie can't show a spread, so this buckets the
+      // class into columns, tints your own bucket, and marks the average.
+      // Bins span the OBSERVED range rather than 0..max: earnings cluster in a
+      // narrow band well above zero, so anchoring at 0 crushed the whole class
+      // into two or three columns. Empty buckets keep a faint stub so the axis
+      // still reads as eight buckets rather than a handful of floating bars.
+      const W=640, PADL=14, PADR=14, BASE=58, TOP=18, BINS=8;   // TOP leaves headroom for the count above the tallest bar;
+      // the box is deliberately wide and short so eight buckets plus two label
+      // rows fit without the panel growing taller than the column it sits in
+      let lo = vals.length ? Math.min.apply(null, vals) : 0;
+      let hi = vals.length ? Math.max.apply(null, vals) : 1;
+      if(!(hi>lo)){ const pad=Math.max(1, Math.abs(hi)*0.15); lo=Math.max(0, hi-pad); hi=hi+pad; }
+      const span=hi-lo, step=span/BINS;
+      const binOf=function(v){ return Math.max(0, Math.min(BINS-1, Math.floor((v-lo)/step))); };
+      const counts=new Array(BINS).fill(0);
+      vals.forEach(function(v){ counts[binOf(v)]++; });
+      const myBin = (mine===null) ? -1 : binOf(mine);
+      const peak=Math.max.apply(null, counts.concat([1]));
+      const plotW=W-PADL-PADR, bw=plotW/BINS;
+      let sv='<defs><filter id="cmRough-'+id+'" x="-6%" y="-6%" width="112%" height="112%">'
+        +'<feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="9" result="n"/>'
+        +'<feDisplacementMap in="SourceGraphic" in2="n" scale="1.3" xChannelSelector="R" yChannelSelector="G"/>'
+        +'</filter></defs><g filter="url(#cmRough-'+id+')">';
+      counts.forEach(function(c,i){
+        const h=c ? Math.max((c/peak)*(BASE-TOP), 2.5) : 2,
+              x=PADL+i*bw+2, y=BASE-h;
+        sv+='<rect class="cm-hbar2'+(c?'':' ghost')+(i===myBin?' me':'')+'" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)
+          +'" width="'+(bw-4).toFixed(1)+'" height="'+h.toFixed(1)+'" rx="2"/>';
+        if(c) sv+='<text class="cm-hcount" x="'+(x+(bw-4)/2).toFixed(1)+'" y="'+(y-3).toFixed(1)+'">'+c+'</text>';
+      });
+      sv+='<path class="cm-haxis" d="M'+PADL+' '+BASE+' H'+(W-PADR)+'"/></g>';
+      // average marker — nudged sideways if it would sit on top of "you"
+      const ax=PADL+((avg-lo)/span)*plotW;
+      const axc=Math.min(W-PADR-8, Math.max(PADL+12, ax));
+      const youX=(myBin>=0) ? PADL+myBin*bw+bw/2 : null;
+      let avgLblX=axc;
+      if(youX!==null && Math.abs(axc-youX)<26) avgLblX = (axc>=youX) ? Math.min(W-PADR-8, youX+26) : Math.max(PADL+12, youX-26);
+      sv+='<path class="cm-havg" d="M'+ax.toFixed(1)+' '+TOP+' V'+BASE+'"/>'
+        + '<text class="cm-havglbl" x="'+avgLblX.toFixed(1)+'" y="'+(BASE+13)+'" text-anchor="middle">avg</text>';
+      if(youX!==null) sv+='<text class="cm-hyou" x="'+youX.toFixed(1)+'" y="'+(BASE+13)+'" text-anchor="middle">you</text>';
+      // range labels: inset from the edges so they can't clip out of the viewBox
+      sv+='<text class="cm-hend" x="'+PADL+'" y="'+(BASE+28)+'">'+CM_FMT(lo)+'</text>'
+        + '<text class="cm-hend mid" x="'+(W/2)+'" y="'+(BASE+28)+'" text-anchor="middle">lowest → highest in the class</text>'
+        + '<text class="cm-hend" x="'+(W-PADR)+'" y="'+(BASE+28)+'" text-anchor="end">'+CM_FMT(hi)+'</text>';
+      histo.innerHTML=sv;
     }
     function renderReveal(){
       const ph=state.phase||'idle', r=state.round||0, e=histEntry(r);
       const showRev = (ph==='reveal'||ph==='final') && e;
       revealBox.hidden = !(showRev || ph==='final');
       if(!revealBox.hidden && showRev){
-        const zoneTxt={green:'🟢 Sustainable — everyone sold at full price, and the '+S().resName.toLowerCase()+' recovered.',
-          yellow:'🟡 Strained — overharvest cut everyone’s payout to '+Math.round(e.mult*100)+'% of full price.',
-          orange:'🟠 Badly strained — the payout multiplier crashed to '+Math.round(e.mult*100)+'%.',
-          red:'🔴 Beyond capacity — the '+S().resName.toLowerCase()+' crashed. This round paid $0.'};
+        const zoneTxt={green:'Sustainable — everyone sold at full price, and the '+S().resName.toLowerCase()+' recovered.',
+          yellow:'Strained — overharvest cut everyone’s payout to '+Math.round(e.mult*100)+'% of full price.',
+          orange:'Badly strained — the payout multiplier crashed to '+Math.round(e.mult*100)+'%.',
+          red:'Beyond capacity — the '+S().resName.toLowerCase()+' crashed. This round paid $0.'};
         zoneEl.className='cm-zone '+e.zone; zoneEl.textContent=zoneTxt[e.zone]||'';
         let lines='Round '+r+': the class took <strong>'+e.total+' '+S().unit+'</strong> — sustainable threshold was <strong>'
           +Math.floor(e.sust)+'</strong>, capacity <strong>'+e.cap+'</strong>.';
         lines+='<span class="coop">If everyone had taken '+e.coopPer+' or less, each player would have earned '
-          +CM_FMT(e.coopEarn)+' this round — every round.</span>';
+          +CM_FMT(e.coopEarn)+' this round.</span>';
         if(ph==='final'){
           let classTot=0; Object.keys(players()).forEach(k=>{ classTot+=totalEarned(k); });
-          const coopTot=(e.coopEarn||0)*nPlayers()*(state.round||0);
+          /* The benchmark has to be the counterfactual, not this round's ceiling.
+             A class that cooperates from round one never damages the stock, so
+             its sustainable share stays at the undamaged level every round —
+             measuring against the wrecked resource the defectors produced makes
+             cooperation look worse than it was, which is the opposite lesson. */
+          const coopPerFull=Math.floor(S().max*0.4);
+          const coopTot=coopPerFull*S().unitValue*nPlayers()*(state.round||0);
           lines+='<span class="coop"><strong>Game over.</strong> The class earned '+CM_FMT(classTot)
-            +' in total — full cooperation would have earned about '+CM_FMT(coopTot)+'.</span>';
+            +' in total. Taking '+coopPerFull+' '+S().unit+' each from round one would have earned about '
+            +CM_FMT(coopTot)+' — and left the '+S().resName.toLowerCase()+' untouched.</span>';
         }
         revLines.innerHTML=lines;
       } else if(!revealBox.hidden){ zoneEl.className='cm-zone'; zoneEl.textContent='Game over.'; revLines.innerHTML=''; }
@@ -4819,7 +5189,7 @@ show(start);
       if(HOST || !joined() || !(state.hist&&Object.keys(state.hist).length)){ meEl.hidden=true; return; }
       meEl.hidden=false;
       const r=state.round||0, e=histEntry(r);
-      meEl.innerHTML='💰 Your earnings: '+(e?'<strong>'+CM_FMT(earned(pk,r))+'</strong> this round · ':'')
+      meEl.innerHTML='Your earnings: '+(e?'<strong>'+CM_FMT(earned(pk,r))+'</strong> this round · ':'')
         +'<strong>'+CM_FMT(totalEarned(pk))+'</strong> total';
     }
     function payoutMult(total, n, h){ // same payoff model the host uses at reveal
@@ -4841,28 +5211,29 @@ show(start);
       const oHigh=Math.max(mid+1, Math.round(S().max*0.8)); // others averaging unsustainably high
       const mA=payoutMult(hi+(n-1)*mid, n, h);            // you defect, others sustainable
       const mB=payoutMult(lo+(n-1)*oHigh, n, h);          // you hold back, others defect
-      const row=(color,emoji,txt)=>'<div class="cm-ex" style="border-left-color:'+color+'">'+emoji+' '+txt+'</div>';
+      const row=(color,txt)=>'<div class="cm-ex" style="border-left-color:'+color+'">'+txt+'</div>';
       examplesEl.innerHTML =
-        row('#BC8A2E','😈','If you take <b>'+hi+'</b> and the other '+(n-1)+' average '+mid+' each → <strong>you earn '
+        row('#b8860b','If you take <b>'+hi+'</b> and the other '+(n-1)+' average '+mid+' each → <strong>you earn '
           +CM_FMT(hi*uv*mA)+'</strong>, they get '+CM_FMT(mid*uv*mA)+' each.')
-        +row('#A4373A','😇','If you take <b>'+lo+'</b> and the others average '+oHigh+' each → <strong>you earn '
+        +row('#a4373a','If you take <b>'+lo+'</b> and the others average '+oHigh+' each → <strong>you earn '
           +CM_FMT(lo*uv*mB)+'</strong>'+(mB===0?' — the '+S().resName.toLowerCase()+' crashes.':'.'))
-        +row('#2D6A4F','🤝','If <b>everyone</b> takes '+mid+' → <strong>everyone earns '+CM_FMT(mid*uv)
+        +row('#2f6b4f','If <b>everyone</b> takes '+mid+' → <strong>everyone earns '+CM_FMT(mid*uv)
           +'</strong> at full price, every round — and the '+S().resName.toLowerCase()+' recovers.');
     }
     function render(){
       const ph=state.phase||'idle', r=state.round||0;
       rebuildNames();
-      theme(); renderMeter(); renderHist(); renderBoard(); renderReveal(); renderMe();
+      sec.classList.toggle('is-final', ph==='final');
+      theme(); renderMeter(); renderHist(); renderPicks(); renderSummary(); renderBoard(); renderReveal(); renderMe();
       // scenario story card
       scenCard.hidden = !(ph==='lobby' || (ph!=='idle' && !joined() && !HOST && ph!=='final'));
-      if(!scenCard.hidden){ scenName.textContent=S().icon+' '+S().name;
+      if(!scenCard.hidden){ scenName.textContent=S().name;
         scenDesc.textContent=S().desc; }
       // banner
       if(state.collapsed){ banner.hidden=false; banner.className='cm-banner bad';
-        banner.innerHTML='<span>💀 The commons collapsed!</span>'; }
+        banner.innerHTML='<span>The commons collapsed</span>'; }
       else if(ph==='final'){ banner.hidden=false; banner.className='cm-banner good';
-        banner.innerHTML='<span>🌊 The commons survived '+r+' round'+(r===1?'':'s')+'!</span>'; }
+        banner.innerHTML='<span>The commons survived '+r+' round'+(r===1?'':'s')+'</span>'; }
       else banner.hidden=true;
       // join + decide visibility (students only)
       joinForm.hidden = HOST || !(ph==='lobby'||ph==='open') || joined();
@@ -4928,27 +5299,10 @@ show(start);
       });
       endRoundBtn.addEventListener('click', function(){
         if(state.phase!=='open') return;
-        const r=state.round||0, ch=roundChoices(r), n=nPlayers();
-        if(!n) return;
-        let total=0; Object.keys(ch).forEach(k=>{ total+=ch[k]; });
-        const h=state.health===undefined?1:state.health;
-        const cap=n*S().max*h, sust=cap*0.4;
-        let mult, zone, h2;
-        if(total<=sust){ mult=1; zone='green'; h2=Math.min(1, h*1.08); }
-        else if(total<=cap){
-          const raw=(cap-total)/(cap-sust);
-          mult=Math.round(Math.max(0,Math.pow(raw,1.5))*1000)/1000;
-          zone= mult>0.4 ? 'yellow' : 'orange';
-          const overshoot=(total-sust)/Math.max(1e-9,cap-sust);
-          h2=Math.max(0.05, h*(1-overshoot*0.35));
-        } else { mult=0; zone='red'; h2=Math.max(0.05, h*0.35); }
-        h2=Math.round(h2*10000)/10000;
-        const collapsed = h2<=0.05;
-        const coopPer=Math.floor(sust/n), coopEarn=Math.round(coopPer*S().unitValue*100)/100;
-        const entry={total:total, cap:Math.round(cap*10)/10, sust:Math.round(sust*10)/10,
-          mult:mult, zone:zone, health:h2, coopPer:coopPer, coopEarn:coopEarn};
-        const upd={phase: collapsed?'final':'reveal', health:h2, collapsed:collapsed, hist:{}};
-        upd.hist['r'+r]=entry;
+        const r=state.round||0, v=roundVerdict(r);
+        if(!v) return;
+        const upd={phase: v.collapsed?'final':'reveal', health:v.health, collapsed:v.collapsed, hist:{}};
+        upd.hist['r'+r]=v.entry;
         backend.mergeDoc('polls', id, upd);
       });
       nextBtn.addEventListener('click', function(){
@@ -4979,6 +5333,94 @@ show(start);
       state=(d && d.v===2) ? d : {phase:'idle'};  // ignore stale v1 docs
       render();
     });
+
+    /* ══ DEMO MODE ═════════════════════════════════════════════════════════
+       ?demo drives the whole game from one browser: a class of 24 joins, plays
+       four rounds and walks the arc the game is built to produce — everyone
+       holds back and the stock grows, a few notice that taking more paid more,
+       the take runs past capacity and the round pays nothing, and the class
+       finally pulls back onto a resource whose ceiling is now a third of what
+       it was. Nothing is faked: the bots' choices go through the same
+       roundVerdict() the instructor's button uses.
+       ?freeze=N jumps straight to beat N and stops, for cover images.     ══ */
+    function cmDemo(){
+      const N=24, ROUNDS=4;
+      /* deterministic, so the same walkthrough plays every time */
+      const pick=(i,avg)=>Math.max(0,Math.min(S().max, Math.round(avg + ((i*13)%7) - 3)));
+      const bar=document.createElement('div');
+      bar.className='cm-demobar';
+      bar.innerHTML='<span class="cm-demotag">Demo</span><span class="cm-demotxt" data-cmdemo></span>'
+        +'<button class="cm-demobtn" type="button" data-cmreplay hidden>Replay</button>';
+      sec.querySelector('.cm-root').appendChild(bar);
+      const txt=bar.querySelector('[data-cmdemo]');
+      let step=0, tid=null;
+      bar.querySelector('[data-cmreplay]').addEventListener('click', function(){
+        this.hidden=true; step=0; play();
+      });
+      const doc=o=>backend.mergeDoc('polls', id, o);
+      function choices(r, avg){
+        const c={};
+        for(let i=0;i<N;i++) c['b'+i]=pick(i,avg);
+        c[pk]=pick(3,avg);              /* the viewer plays too */
+        const u={choices:{}}; u.choices['r'+r]=c; doc(u);
+      }
+      function endRound(r){
+        const v=roundVerdict(r); if(!v) return;
+        const u={phase: v.collapsed?'final':'reveal', health:v.health, collapsed:v.collapsed, hist:{}};
+        u.hist['r'+r]=v.entry; doc(u);
+      }
+      const AVG=[null,3.4,6.0,9.6,0.0];
+      const script=[
+        [200, ()=>backend.setDoc('polls', id, {v:2, phase:'lobby', scen:'fishing', rounds:ROUNDS,
+              round:0, health:1, gameId:Date.now(), collapsed:false, players:{}, choices:{}, hist:{}}),
+         'The instructor picks a scenario and opens the lobby. Every student has the deck open on their own device.'],
+        [2400, ()=>{ const pl={}; for(let i=0;i<N;i++) pl['b'+i]=Date.now()+i;
+              pl[pk]=Date.now()+N; doc({players:pl}); },
+         (N+1)+' fishers join the village — you are one of them. Nobody types a name; everyone is Student N by join order.'],
+        [2600, ()=>doc({phase:'open', round:1}),
+         'Round one opens. Everyone secretly chooses a harvest, and three live payoff examples spell out the dilemma before you lock in.'],
+        [2600, ()=>choices(1,AVG[1]),
+         'Choices are locked in and stay hidden. Most people take a modest share this first season.'],
+        [2400, ()=>endRound(1),
+         'Under the sustainable share, so everyone sells at full price and the fish population grows back.'],
+        [3400, ()=>doc({phase:'open', round:2}),
+         'Round two. The board is public now, and taking more is visibly what paid best.'],
+        [2200, ()=>choices(2,AVG[2]),
+         'The take climbs. Nobody has done anything against the rules.'],
+        [2400, ()=>endRound(2),
+         'Over the threshold. Everyone’s payout multiplier falls — including the people who held back.'],
+        [3600, ()=>doc({phase:'open', round:3}),
+         'Round three. Holding back now costs you and barely helps the stock, so almost nobody does.'],
+        [2200, ()=>choices(3,AVG[3]),
+         'Nearly the whole class fishes near the maximum.'],
+        [2400, ()=>endRound(3),
+         'Past capacity. The round pays nothing at all, and the fish population crashes.'],
+        [3800, ()=>doc({phase:'open', round:4}),
+         'Round four, on a wrecked resource. Capacity is a third of what it was in round one.'],
+        [2200, ()=>choices(4,AVG[4]),
+         'This time the class pulls right back.'],
+        [2400, ()=>endRound(4),
+         'Sustainable again — but the ceiling they are living under is the one they broke.'],
+        [3200, ()=>doc({phase:'final'}),
+         'The closing summary: what the class took each round against the sustainable share, and what that cost.'],
+        [5200, ()=>{ const b=bar.querySelector('[data-cmreplay]'); if(b) b.hidden=false; },
+         'Nobody cheated. Every individual choice was the rational one — that is what makes it a tragedy.']
+      ];
+      function play(){
+        if(step>=script.length) return;
+        const s=script[step++];
+        tid=setTimeout(function(){ txt.textContent=s[2]; try{ s[1](); }catch(e){} play(); }, s[0]);
+      }
+      const FR=CMQ.has('freeze') ? parseInt(CMQ.get('freeze'),10) : -1;
+      if(FR>=0){
+        bar.hidden=true;
+        for(let i=0;i<=Math.min(FR,script.length-1);i++){ try{ script[i][1](); }catch(e){} }
+        return;
+      }
+      txt.textContent='Tragedy of the Commons — a self-running walkthrough. No second device needed.';
+      play();
+    }
+    if(CMQ.has('demo') && !HOST) setTimeout(cmDemo, 400);
   });
 
   // ---- wire each guess-the-number slide ------------------------------------
@@ -6426,6 +6868,493 @@ show(start);
       });
     }
     backend.subscribeDoc('polls', id, function(d){ state=(d&&d.v===4)?d:{phase:'idle'}; render(); });
+  });
+
+  // ---- wire each Inspector game (adversarial pursuit, Ch 8.7) --------------
+  // Half the room runs plants (comply / cheat quietly / cheat openly), half
+  // inspects them (random / target big emitters / follow up on complaints).
+  // Both move at once, and the inspectors' MIX sets the probability each kind
+  // of cheat is caught — so there is no dominant move on either side.
+  //
+  // The teaching object is Becker (1968): deterrence = probability x penalty.
+  // The payoffs are tuned so pulling ONE lever leaves cheating just as common
+  // but drives it from open to quiet, and only pulling BOTH produces
+  // compliance. Both single-lever paths give identical numbers, which is the
+  // proof that only the product matters.
+  //
+  // Shared doc in 'polls':
+  //   { iv:1, phase:'idle'|'lobby'|'open'|'reveal'|'final', gameId, rounds, round,
+  //     cov, fine, players:{pk:ts}, roles:{pk:'p'|'i'}, choices:{rN:{pk:key}},
+  //     caught:{rN:{pk:1}}, hist:{rN:{...}} }
+  const INS_PAY  = {comply:60, quiet:85, open:100};   // revenue net of cleanup
+  const INS_GAIN = {quiet:25, open:40};               // saved vs complying
+  const INS_D = {                                     // detection before coverage
+    rand:{quiet:0.18, open:0.30},
+    big: {quiet:0.06, open:0.62},
+    comp:{quiet:0.30, open:0.28}
+  };
+  const INS_COV={off:0.5, on:1.0}, INS_FINE={off:100, on:200};
+  const INS_PMOVE=[
+    {k:'comply', n:'Comply',            d:'Run the scrubbers. Costs you $40 in cleanup.',      p:'$60'},
+    {k:'quiet',  n:'Cheat quietly',     d:'Cut cleanup back where it is hard to notice.',      p:'$85'},
+    {k:'open',   n:'Cheat openly',      d:'Skip cleanup altogether. Cheapest, and obvious.',   p:'$100'}
+  ];
+  const INS_IMOVE=[
+    {k:'rand', n:'Random spot checks',      d:'Even coverage — catches a little of everything.'},
+    {k:'big',  n:'Target the big emitters', d:'Strong against blatant violations, weak on subtle ones.'},
+    {k:'comp', n:'Follow up on complaints', d:'Strong against subtle violations near neighborhoods.'}
+  ];
+  const INS_FMT = n => '$'+Math.round(n).toLocaleString('en-US');
+  const INS_PCT = x => Math.round(x*100)+'%';
+  function insHash(s){ let h=2166136261>>>0; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619)>>>0; } return h>>>0; }
+  function insRnd(s){ let h=insHash(s); h^=h>>>16; h=Math.imul(h,2246822507)>>>0; h^=h>>>13; h=Math.imul(h,3266489909)>>>0; h^=h>>>16; return (h>>>0)/4294967296; }
+
+  inspects.forEach(function(sec){
+    const id = sec.dataset.insId;
+    const el = s=>sec.querySelector(s);
+    const roundsIn=el('[data-ins-rounds]'), startBtn=el('[data-ins-start]'),
+      nextBtn=el('[data-ins-next]'), endBtn=el('[data-ins-end]'), finishBtn=el('[data-ins-finish]'),
+      leversBox=el('[data-ins-levers]'), statusEl=el('[data-ins-status]'),
+      joinBox=el('[data-ins-join]'), joinBtn=el('[data-ins-joinbtn]'),
+      roleCard=el('[data-ins-rolecard]'), roleTag=el('[data-ins-roletag]'),
+      roleName=el('[data-ins-rolename]'), roleDesc=el('[data-ins-roledesc]'),
+      decideBox=el('[data-ins-decide]'), promptEl=el('[data-ins-prompt]'), optsEl=el('[data-ins-opts]'),
+      submitBtn=el('[data-ins-submit]'), revealBox=el('[data-ins-reveal]'),
+      verdictEl=el('[data-ins-verdict]'), revLines=el('[data-ins-revlines]'),
+      meEl=el('[data-ins-me]'), boardBox=el('[data-ins-board]'),
+      boardP=el('[data-ins-boardplants]'), boardI=el('[data-ins-boardinsp]'),
+      gaugeSvg=el('[data-ins-gauge]'), eqEl=el('[data-ins-eq]'),
+      mixBox=el('[data-ins-mix]'), mixSvg=el('[data-ins-mixsvg]'),
+      sumBox=el('[data-ins-summary]'), chipsEl=el('[data-ins-chips]');
+    sec.addEventListener('keydown', e=>{ if(navKeys.indexOf(e.key)>-1) e.stopPropagation(); });
+    if(HOST) sec.classList.add('host');
+
+    let pk=localStorage.getItem('ins-pk:'+id);
+    if(!pk){ pk='p'+Math.random().toString(36).slice(2,10); localStorage.setItem('ins-pk:'+id, pk); }
+
+    let state={phase:'idle'}, pick=null, pickRound=-1;
+    const players=()=>state.players||{};
+    const roles=()=>state.roles||{};
+    const R=()=>state.round||0;
+    const NR=()=>state.rounds||5;
+    const cov=()=>state.cov||INS_COV.off;
+    const fine=()=>state.fine||INS_FINE.off;
+    const joined=()=>!HOST && players()[pk]!==undefined;
+    const myRole=()=>roles()[pk]||null;
+    const choicesFor=r=>(state.choices&&state.choices['r'+r])||{};
+    const caughtFor=r=>(state.caught&&state.caught['r'+r])||{};
+    const histFor=r=>(state.hist&&state.hist['r'+r])||null;
+
+    // display names by join order, exactly as the commons game numbers players
+    let nameMap={};
+    function rebuildNames(){
+      const ks=Object.keys(players()).sort((a,b)=>(players()[a]-players()[b])||(a<b?-1:1));
+      nameMap={}; let np=0, ni=0;
+      ks.forEach(function(k){
+        const r=roles()[k];
+        if(r==='i'){ ni++; nameMap[k]='Inspector '+ni; }
+        else { np++; nameMap[k]='Plant '+np; }
+      });
+    }
+    const nameOf=k=>nameMap[k]||'Player';
+    function roleCounts(){
+      let p=0,i=0; Object.keys(players()).forEach(function(k){ if(roles()[k]==='i') i++; else if(roles()[k]==='p') p++; });
+      return {p:p,i:i};
+    }
+
+    // detection probabilities implied by the inspectors' actual mix this round
+    function probs(imix, coverage){
+      const tot=(imix.rand||0)+(imix.big||0)+(imix.comp||0);
+      let q=0,o=0;
+      if(!tot){ ['rand','big','comp'].forEach(function(s){ q+=INS_D[s].quiet/3; o+=INS_D[s].open/3; }); }
+      else ['rand','big','comp'].forEach(function(s){
+        const sh=(imix[s]||0)/tot; q+=sh*INS_D[s].quiet; o+=sh*INS_D[s].open; });
+      return {q:Math.min(1,q*coverage), o:Math.min(1,o*coverage)};
+    }
+    // what a rational plant would do, given those probabilities
+    function bestMove(p, f){
+      const v={comply:INS_PAY.comply, quiet:INS_PAY.quiet-p.q*f, open:INS_PAY.open-p.o*f};
+      let bk='comply'; ['quiet','open'].forEach(function(k){ if(v[k]>v[bk]) bk=k; });
+      return {key:bk, v:v};
+    }
+
+    function totals(){
+      const out={};
+      Object.keys(players()).forEach(function(k){ out[k]={earn:0, caught:0, n:0}; });
+      for(let r=1;r<=R();r++){
+        const h=histFor(r); if(!h) continue;
+        const ch=choicesFor(r), cg=caughtFor(r);
+        Object.keys(players()).forEach(function(k){
+          if(!out[k]) return;
+          const c=ch[k]; if(c===undefined) return;
+          out[k].n++;
+          if(roles()[k]==='i'){
+            const per=(h.perInsp&&h.perInsp[c]!==undefined)?h.perInsp[c]:0;
+            out[k].earn+=50+80*per; out[k].caught+=per;
+          } else {
+            out[k].earn+=INS_PAY[c]-(cg[k]?h.fine:0);
+          }
+        });
+      }
+      return out;
+    }
+
+    // ── the gauge: what each cheat nets you AFTER the expected penalty,
+    // measured against simply complying. Zero is the break-even line, so a bar
+    // to the right means that cheat still pays. Showing BOTH cheats matters:
+    // at the half-measure the open bar falls to zero while the quiet bar is
+    // still positive, which is the whole lesson made visible.
+    function renderGauge(){
+      const h=histFor(R());
+      const imix=h?h.imix:null, c=h?h.cov:cov(), f=h?h.fine:fine();
+      const p=probs(imix||{}, c);
+      const net={quiet:(INS_PAY.quiet-p.q*f)-INS_PAY.comply, open:(INS_PAY.open-p.o*f)-INS_PAY.comply};
+      const best=bestMove(p,f);
+      const W=460, CX=292, TOP=30, BH=28, GAP=20, HALF=150, GUT=8;
+      const max=Math.max(25, Math.abs(net.quiet), Math.abs(net.open))*1.12;
+      const w=v=>Math.max(2,(Math.abs(v)/max)*HALF);
+      const rows=[{k:'quiet', n:'Cheat quietly', v:net.quiet},{k:'open', n:'Cheat openly', v:net.open}];
+      let sv='';
+      rows.forEach(function(o,i){
+        const y=TOP+i*(BH+GAP), pays=o.v>0.5, bw=w(o.v);
+        const x=pays?CX:CX-bw;
+        sv+='<text class="ins-glbl" x="'+GUT+'" y="'+(y+19)+'">'+o.n+'</text>';
+        sv+='<rect class="ins-gbar '+(pays?'gain':'pen over')+'" x="'+x.toFixed(1)+'" y="'+y+'" width="'
+          + bw.toFixed(1)+'" height="'+BH+'" rx="4"/>';
+        // a long bar reaches back under the row label, so its value goes INSIDE
+        const inside = bw>62;
+        const lx = inside ? (pays ? x+bw-8 : x+8) : (pays ? x+bw+7 : x-7);
+        const anch = inside ? (pays?'end':'start') : (pays?'start':'end');
+        sv+='<text class="ins-gnum'+(inside?' in':'')+'" x="'+lx.toFixed(1)+'" y="'+(y+20)
+          + '" text-anchor="'+anch+'">'+(o.v>0?'+':'')+INS_FMT(o.v)+'</text>';
+      });
+      const BOT=TOP+2*BH+GAP;
+      sv+='<path class="ins-gaxis" d="M'+CX+' '+(TOP-9)+' V'+(BOT+8)+'"/>';
+      sv+='<text class="ins-gsub" x="'+CX+'" y="'+(TOP-14)+'" text-anchor="middle">same as complying</text>';
+      sv+='<text class="ins-gsub" x="'+(CX-8)+'" y="'+(BOT+21)+'" text-anchor="end">&#8592; complying pays more</text>';
+      sv+='<text class="ins-gsub" x="'+(CX+8)+'" y="'+(BOT+21)+'">cheating still pays &#8594;</text>';
+      const vTxt={comply:'Complying pays best.', quiet:'Cheating still pays — quietly.', open:'Cheating openly pays best.'}[best.key];
+      sv+='<text class="ins-gverdict" x="'+GUT+'" y="'+(BOT+42)+'" fill="'
+        + (best.key==='comply'?'#2f6b4f':(best.key==='quiet'?'#8a6a2f':'#a1503c'))+'">'+vTxt+'</text>';
+      gaugeSvg.innerHTML=sv;
+      eqEl.innerHTML='Deterrence = chance caught &times; the fine. Quiet cheat: <b>'+INS_PCT(p.q)+'</b> &times; '
+        + INS_FMT(f)+' = <b>'+INS_FMT(p.q*f)+'</b> against '+INS_FMT(INS_GAIN.quiet)+' saved. Open cheat: <b>'
+        + INS_PCT(p.o)+'</b> &times; '+INS_FMT(f)+' = <b>'+INS_FMT(p.o*f)+'</b> against '+INS_FMT(INS_GAIN.open)
+        + ' saved.'+(h?'':' Figures update as soon as a round is played.');
+    }
+
+    // ── round-by-round mix of what plants actually did ──
+    function renderMix(){
+      const rounds=[]; for(let r=1;r<=R();r++){ const h=histFor(r); if(h) rounds.push({r:r,h:h}); }
+      mixBox.hidden = rounds.length===0;
+      if(!rounds.length) return;
+      const W=460, H=150, PADL=30, PADR=8, TOP=10, BASE=112;
+      const n=rounds.length, slot=(W-PADL-PADR)/n, bw=Math.min(52, slot*0.62);
+      let sv='';
+      // the columns are shares of the plants, so give them a real percentage axis
+      [0,0.25,0.5,0.75,1].forEach(function(f){
+        const y=(BASE-f*(BASE-TOP)).toFixed(1);
+        sv+='<path class="ins-grid" d="M'+PADL+' '+y+' H'+(W-PADR)+'"/>'
+          + '<text class="ins-axl" x="'+(PADL-5)+'" y="'+(+y+3.5).toFixed(1)+'" text-anchor="end">'+Math.round(f*100)+'%</text>';
+      });
+      rounds.forEach(function(o,i){
+        const h=o.h, m=h.mix||{}, tot=(m.comply||0)+(m.quiet||0)+(m.open||0);
+        const x=PADL+i*slot+(slot-bw)/2;
+        if(!tot){
+          sv+='<rect class="ins-seg comply" x="'+x.toFixed(1)+'" y="'+(BASE-2)+'" width="'+bw.toFixed(1)+'" height="2"/>';
+        } else {
+          let y=BASE;
+          [['open',m.open||0],['quiet',m.quiet||0],['comply',m.comply||0]].forEach(function(pair){
+            const cls=pair[0], v=pair[1]; if(!v) return;
+            const hgt=(v/tot)*(BASE-TOP); y-=hgt;
+            sv+='<rect class="ins-seg '+cls+'" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+hgt.toFixed(1)+'"/>';
+            if(hgt>13) sv+='<text class="ins-mixnum" x="'+(x+bw/2).toFixed(1)+'" y="'+(y+hgt/2+3.5).toFixed(1)+'" text-anchor="middle">'+v+'</text>';
+          });
+        }
+        sv+='<text class="ins-mixlbl" x="'+(x+bw/2).toFixed(1)+'" y="'+(BASE+13)+'" text-anchor="middle">R'+o.r+'</text>';
+        sv+='<text class="ins-mixlbl" x="'+(x+bw/2).toFixed(1)+'" y="'+(BASE+26)+'" text-anchor="middle" fill="#3f5f7a">'
+          + INS_FMT(h.det||0)+'</text>';
+      });
+      sv+='<text class="ins-mixlbl" x="'+PADL+'" y="'+(BASE+39)+'" fill="#3f5f7a">deterrence = chance caught &#215; fine</text>';
+      mixSvg.innerHTML=sv;
+    }
+
+    // ── the round verdict, written to explain WHY it came out that way ──
+    function renderReveal(){
+      const ph=state.phase, r=R(), h=histFor(r);
+      const show=(ph==='reveal'||ph==='final')&&h;
+      revealBox.hidden=!show;
+      if(!show) return;
+      const m=h.mix||{}, im=h.imix||{}, nP=(m.comply||0)+(m.quiet||0)+(m.open||0);
+      const p={q:h.pq, o:h.po};
+      const best=bestMove(p, h.fine);
+      const bestName={comply:'complying', quiet:'cheating quietly', open:'cheating openly'}[best.key];
+      verdictEl.className='ins-verdict '+best.key;
+      const cheats=(m.quiet||0)+(m.open||0), caughtN=(h.caughtQ||0)+(h.caughtO||0);
+      verdictEl.textContent = best.key==='comply'
+        ? 'Round '+r+': complying was the profitable move — and '+(m.comply||0)+' of '+nP+' plants took it.'
+        : 'Round '+r+': '+bestName+' was the profitable move. '+cheats+' of '+nP+' plants cheated; '
+          + caughtN+(caughtN===1?' was':' were')+' caught.';
+      let s='Plants: <strong>'+(m.comply||0)+'</strong> complied, <strong>'+(m.quiet||0)
+        +'</strong> cheated quietly, <strong>'+(m.open||0)+'</strong> cheated openly. '
+        +'Inspectors: <strong>'+(im.rand||0)+'</strong> ran spot checks, <strong>'+(im.big||0)
+        +'</strong> targeted big emitters, <strong>'+(im.comp||0)+'</strong> worked complaints. '
+        +'That mix caught a quiet cheat <strong>'+INS_PCT(h.pq)+'</strong> of the time and an open one <strong>'
+        +INS_PCT(h.po)+'</strong> of the time.';
+      // The explainer has to reason about the move that ACTUALLY won, not just
+      // the open cheat: at the half-measure the open cheat is deterred while
+      // the quiet one is not, and saying "complying won" there would be false.
+      const penO=h.po*h.fine, penQ=h.pq*h.fine;
+      s+='<span class="why"><b>Why it came out that way.</b> ';
+      if(best.key==='open'){
+        s+='Cheating openly saved '+INS_FMT(INS_GAIN.open)+' against an expected penalty of '+INS_PCT(h.po)
+          +' &times; '+INS_FMT(h.fine)+' = <strong>'+INS_FMT(penO)+'</strong>. The penalty was smaller than the saving, '
+          +'so the most blatant cheat was also the most profitable one.';
+      } else if(best.key==='quiet'){
+        s+='The open cheat is now deterred — it saves '+INS_FMT(INS_GAIN.open)+' against an expected penalty of <strong>'
+          +INS_FMT(penO)+'</strong>. But a quiet cheat saves '+INS_FMT(INS_GAIN.quiet)+' against only <strong>'
+          +INS_FMT(penQ)+'</strong>, so cheating did not stop; it <strong>changed form</strong>. '
+          +'Raising the penalty and funding inspections each double deterrence — it takes both to get past '
+          +INS_FMT(INS_GAIN.open)+'.';
+      } else {
+        s+='Both cheats are now deterred: openly saves '+INS_FMT(INS_GAIN.open)+' against <strong>'+INS_FMT(penO)
+          +'</strong> expected, quietly saves '+INS_FMT(INS_GAIN.quiet)+' against <strong>'+INS_FMT(penQ)
+          +'</strong>. Complying is worth more than either — which took the penalty <em>and</em> the odds of being caught.';
+      }
+      s+=' Expected payouts this round: comply '+INS_FMT(best.v.comply)+', cheat quietly '
+        + INS_FMT(best.v.quiet)+', cheat openly '+INS_FMT(best.v.open)+'.</span>';
+      if(ph==='final'){
+        s+='<span class="why"><b>Game over.</b> The scoreboard is below and the summary is on the right.</span>';
+      }
+      revLines.innerHTML=s;
+    }
+
+    function renderMe(){
+      const r=R(), h=histFor(r);
+      if(HOST||!joined()||!h||!(state.phase==='reveal'||state.phase==='final')){ meEl.hidden=true; return; }
+      const c=choicesFor(r)[pk];
+      if(c===undefined){ meEl.hidden=false; meEl.innerHTML='You sat this round out.'; return; }
+      meEl.hidden=false;
+      if(myRole()==='i'){
+        const per=(h.perInsp&&h.perInsp[c]!==undefined)?h.perInsp[c]:0;
+        const nm=(INS_IMOVE.filter(o=>o.k===c)[0]||{}).n||'your strategy';
+        meEl.innerHTML='You ran <b>'+nm+'</b>. It caught <b>'+per.toFixed(2)
+          +'</b> violations per inspector this round — you earned <b>'+INS_FMT(50+80*per)+'</b>.';
+      } else {
+        const got=caughtFor(r)[pk], base=INS_PAY[c];
+        const nm={comply:'complied',quiet:'cheated quietly',open:'cheated openly'}[c];
+        meEl.innerHTML='You <b>'+nm+'</b> for '+INS_FMT(base)+'. '
+          + (got? 'You were <b>caught</b> and fined '+INS_FMT(h.fine)+' — you kept <b>'+INS_FMT(base-h.fine)+'</b>.'
+                : (c==='comply'? 'No fine was possible.' : 'You were <b>not</b> caught — you kept <b>'+INS_FMT(base)+'</b>.'));
+      }
+    }
+
+    function renderBoard(){
+      const ph=state.phase;
+      const show=(ph==='reveal'||ph==='final')&&Object.keys(players()).length>0;
+      boardBox.hidden=!show; if(!show) return;
+      const t=totals();
+      const ks=Object.keys(t);
+      const plants=ks.filter(k=>roles()[k]!=='i').sort((a,b)=>t[b].earn-t[a].earn).slice(0,5);
+      const insp=ks.filter(k=>roles()[k]==='i').sort((a,b)=>t[b].caught-t[a].caught).slice(0,5);
+      const rowsP=plants.map(k=>'<div class="ins-board-row'+(k===pk?' you':'')+'"><span class="nm">'
+        +nameOf(k)+(k===pk?' (you)':'')+'</span><span class="vv">'+INS_FMT(t[k].earn)+'</span></div>').join('');
+      const rowsI=insp.map(k=>'<div class="ins-board-row'+(k===pk?' you':'')+'"><span class="nm">'
+        +nameOf(k)+(k===pk?' (you)':'')+'</span><span class="vv">'+t[k].caught.toFixed(1)+'</span></div>').join('');
+      boardP.innerHTML=rowsP||'<div class="ins-board-empty">No plants yet.</div>';
+      boardI.innerHTML=rowsI||'<div class="ins-board-empty">No inspectors yet.</div>';
+    }
+
+    // ── closing summary: the chips do the teaching, like the commons game ──
+    function renderSummary(){
+      const show=state.phase==='final';
+      sumBox.hidden=!show; if(!show) return;
+      const hs=[]; for(let r=1;r<=R();r++){ const h=histFor(r); if(h) hs.push(h); }
+      if(!hs.length){ chipsEl.innerHTML=''; return; }
+      const chip=(l,v,e,cls)=>'<div class="ins-chip'+(cls?' '+cls:'')+'"><span>'+l+'</span><b>'+v+'</b><em>'+e+'</em></div>';
+      const first=hs[0], last=hs[hs.length-1];
+      const share=h=>{ const m=h.mix||{}, t=(m.comply||0)+(m.quiet||0)+(m.open||0);
+        return t? {cheat:((m.quiet||0)+(m.open||0))/t, open:(m.open||0)/t, quiet:(m.quiet||0)/t} : {cheat:0,open:0,quiet:0}; };
+      const s0=share(first), s1=share(last);
+      let chips='';
+      // 1 — the number the whole game is about
+      chips+=chip('Deterrence, first round to last',
+        INS_FMT(first.det)+' &rarr; '+INS_FMT(last.det),
+        'chance of being caught &times; the fine, against the '+INS_FMT(INS_GAIN.open)+' an open cheat saves');
+      // 2 — did cheating actually stop?
+      chips+=chip('Plants cheating', INS_PCT(s0.cheat)+' &rarr; '+INS_PCT(s1.cheat),
+        'share of plants that cheated in round 1 versus the final round');
+      // 3 — the form of cheating, which is where the half-measure shows up
+      chips+=chip('Of those cheats, done openly', INS_PCT(s0.cheat?s0.open/s0.cheat:0)+' &rarr; '+INS_PCT(s1.cheat?s1.open/s1.cheat:0),
+        'when penalties rise but detection stays low, cheating gets quieter rather than rarer');
+      // 4 — enforcement actually delivered
+      let cheatsAll=0, caughtAll=0, finesAll=0;
+      hs.forEach(function(h){ const m=h.mix||{}; cheatsAll+=(m.quiet||0)+(m.open||0);
+        caughtAll+=(h.caughtQ||0)+(h.caughtO||0); finesAll+=((h.caughtQ||0)+(h.caughtO||0))*h.fine; });
+      chips+=chip('Cheats actually caught', caughtAll+' of '+cheatsAll,
+        INS_FMT(finesAll)+' collected in fines across the whole game');
+      // 5 — the lesson, stated against what this class actually produced
+      const bothOn=last.cov>=INS_COV.on && last.fine>=INS_FINE.on;
+      const oneOn=(last.cov>=INS_COV.on)!==(last.fine>=INS_FINE.on);
+      let key;
+      if(bothOn) key='Only the product deters. Raising the fine and funding inspections each doubled deterrence; neither alone was enough to beat the '+INS_FMT(INS_GAIN.open)+' a cheat saves, and together they were.';
+      else if(oneOn) key='One lever was pulled, and deterrence doubled to '+INS_FMT(last.det)+' — still short of the '+INS_FMT(INS_GAIN.open)+' an open cheat saves. Cheating did not stop; it got quieter. Pull the other lever and the product finally clears the bar.';
+      else key='With neither lever pulled, deterrence stayed at '+INS_FMT(last.det)+' against a '+INS_FMT(INS_GAIN.open)+' payoff for cheating. Adding inspectors or raising fines would each have doubled it — and only doing both clears the bar.';
+      chips+=chip('The point', 'Penalty &times; probability', key, 'key');
+      chipsEl.innerHTML=chips;
+    }
+
+    function renderDecide(){
+      const ph=state.phase, r=R(), role=myRole();
+      const canPlay = !HOST && joined() && ph==='open' && role;
+      decideBox.hidden = !canPlay;
+      roleCard.hidden = HOST || !joined() || !role;
+      if(!roleCard.hidden){
+        roleCard.classList.toggle('insp', role==='i');
+        roleTag.textContent = role==='i' ? 'Your side' : 'Your side';
+        roleName.textContent = role==='i' ? nameOf(pk)+' — enforcement agency' : nameOf(pk)+' — you run a plant';
+        roleDesc.textContent = role==='i'
+          ? 'You cannot inspect everyone. Choose where to put your effort each round, and you score on violations found.'
+          : 'You earn more by cutting cleanup, and you pay a fine if you are caught. You keep whatever you clear.';
+      }
+      if(!canPlay) return;
+      const already=choicesFor(r)[pk];
+      const list = role==='i' ? INS_IMOVE : INS_PMOVE;
+      promptEl.textContent = role==='i'
+        ? 'Round '+r+' — where will you put your inspection effort?'
+        : 'Round '+r+' — how will you run the plant this year? The fine, if you are caught, is '+INS_FMT(fine())+'.';
+      if(pickRound!==r){ pick=null; pickRound=r; }
+      optsEl.innerHTML = list.map(function(o){
+        const on = already!==undefined ? (already===o.k) : (pick===o.k);
+        return '<button class="ins-opt'+(on?(already!==undefined?' chosen':' on'):'')
+          +(already!==undefined?' done':'')+'" type="button" data-k="'+o.k+'">'
+          +'<span class="txt"><b>'+o.n+'</b><em>'+o.d+'</em></span>'
+          +(o.p?'<span class="pay">'+o.p+'</span>':'')+'</button>';
+      }).join('');
+      Array.from(optsEl.querySelectorAll('.ins-opt')).forEach(function(b){
+        b.addEventListener('click', function(){
+          if(choicesFor(R())[pk]!==undefined) return;
+          pick=b.dataset.k; renderDecide();
+        });
+      });
+      submitBtn.hidden = already!==undefined;
+      submitBtn.disabled = !pick;
+      submitBtn.textContent = already!==undefined ? 'Locked in' : 'Lock in my choice';
+    }
+
+    function render(){
+      rebuildNames();
+      const ph=state.phase||'idle', r=R(), rc=roleCounts();
+      joinBox.hidden = HOST || joined() || !(ph==='lobby'||ph==='open');
+      renderDecide(); renderReveal(); renderMe(); renderBoard(); renderGauge(); renderMix(); renderSummary();
+      if(HOST){
+        startBtn.hidden = !(ph==='idle'||ph==='final');
+        if(ph==='final') startBtn.textContent='Start a new game';
+        nextBtn.hidden = !(ph==='lobby' || (ph==='reveal' && r<NR()));
+        if(!nextBtn.hidden) nextBtn.textContent = ph==='lobby' ? 'Begin round 1 ▸' : 'Begin round '+(r+1)+' ▸';
+        endBtn.hidden = ph!=='open';
+        if(!endBtn.hidden) endBtn.textContent='End round '+r+' — reveal ▸';
+        finishBtn.hidden = !(ph==='reveal'||ph==='open');
+        leversBox.hidden = !(ph==='lobby'||ph==='reveal');
+        Array.from(leversBox.querySelectorAll('.ins-lever')).forEach(function(b){
+          b.classList.toggle('on', b.dataset.insLever==='cov' ? cov()>=INS_COV.on : fine()>=INS_FINE.on);
+        });
+        const n=Object.keys(players()).length;
+        if(ph==='idle') statusEl.textContent='Open the lobby once everyone has the deck open.';
+        else if(ph==='lobby') statusEl.textContent=n+' joined — '+rc.p+' plants, '+rc.i+' inspectors. Roles are dealt as students join.';
+        else if(ph==='open'){ const d=Object.keys(choicesFor(r)).length;
+          statusEl.textContent='Round '+r+' — '+d+' of '+n+' locked in. End the round when ready.'; }
+        else if(ph==='reveal') statusEl.textContent = r<NR()
+          ? 'Round '+r+' is on every screen. Pull a lever — or deliberately do not — then begin round '+(r+1)+'.'
+          : 'Final round revealed. End the game to show the summary.';
+        else statusEl.textContent='Game over — the summary is on every screen.';
+      } else {
+        if(ph==='idle') statusEl.textContent='Waiting for the instructor to open the inspection game…';
+        else if(ph==='lobby') statusEl.textContent = joined()
+          ? 'You’re in as '+nameOf(pk)+'. Waiting for round 1…' : 'Tap to join — you will be dealt a side.';
+        else if(ph==='open') statusEl.textContent = !joined() ? 'Round '+r+' is underway — join below to play.'
+          : (choicesFor(r)[pk]!==undefined ? 'Locked in — waiting for the round to close…' : 'Round '+r+' — make your choice.');
+        else if(ph==='reveal') statusEl.textContent='Round '+r+' results are in.';
+        else statusEl.textContent='Game over.';
+      }
+    }
+
+    if(HOST){
+      function fresh(){
+        return {iv:1, phase:'lobby', gameId:Date.now(), rounds:Math.max(2,Math.min(8,parseInt(roundsIn.value,10)||5)),
+                round:0, cov:INS_COV.off, fine:INS_FINE.off, players:{}, roles:{}, choices:{}, caught:{}, hist:{}};
+      }
+      startBtn.addEventListener('click', function(){
+        if(state.phase==='final' && !confirm('Start a new game? This clears the board for everyone.')) return;
+        backend.setDoc('polls', id, fresh());
+      });
+      leversBox.addEventListener('click', function(e){
+        const b=e.target.closest('.ins-lever'); if(!b) return;
+        if(b.dataset.insLever==='cov') backend.mergeDoc('polls', id, {cov: cov()>=INS_COV.on?INS_COV.off:INS_COV.on});
+        else backend.mergeDoc('polls', id, {fine: fine()>=INS_FINE.on?INS_FINE.off:INS_FINE.on});
+      });
+      nextBtn.addEventListener('click', function(){
+        const ph=state.phase;
+        if(!(ph==='lobby'||ph==='reveal')) return;
+        const r=(ph==='lobby')?1:R()+1;
+        if(ph==='lobby' && !Object.keys(players()).length && !confirm('Nobody has joined yet. Start anyway?')) return;
+        backend.mergeDoc('polls', id, {phase:'open', round:r});
+      });
+      function score(final){
+        const r=R(), ch=choicesFor(r), gid=String(state.gameId||0);
+        const mix={comply:0,quiet:0,open:0}, imix={rand:0,big:0,comp:0};
+        Object.keys(ch).forEach(function(k){
+          const c=ch[k];
+          if(roles()[k]==='i'){ if(imix[c]!==undefined) imix[c]++; }
+          else if(mix[c]!==undefined) mix[c]++;
+        });
+        const c=cov(), f=fine(), p=probs(imix, c);
+        // deterministic draws, so every open copy of the deck agrees
+        const caught={}; let cq=0, co=0;
+        const strat=['rand','big','comp'], itot=imix.rand+imix.big+imix.comp;
+        const credit={rand:0,big:0,comp:0};
+        Object.keys(ch).forEach(function(k){
+          if(roles()[k]==='i') return;
+          const mv=ch[k]; if(mv!=='quiet'&&mv!=='open') return;
+          const pr=(mv==='quiet')?p.q:p.o;
+          if(insRnd(gid+':'+r+':'+k+':catch')<pr){
+            caught[k]=1; if(mv==='quiet') cq++; else co++;
+            // attribute the catch to a strategy drawn from the inspectors' mix
+            let u=insRnd(gid+':'+r+':'+k+':who'), acc=0, s=strat[0];
+            if(itot){ for(let i=0;i<3;i++){ acc+=imix[strat[i]]/itot; if(u<=acc){ s=strat[i]; break; } } }
+            else s=strat[Math.floor(u*3)%3];
+            credit[s]++;
+          }
+        });
+        const perInsp={};
+        strat.forEach(function(s){ perInsp[s]= imix[s] ? credit[s]/imix[s] : 0; });
+        const entry={cov:c, fine:f, mix:mix, imix:imix, pq:p.q, po:p.o, det:p.o*f,
+                     caughtQ:cq, caughtO:co, credit:credit, perInsp:perInsp};
+        const upd={phase: final?'final':'reveal', hist:{}, caught:{}};
+        upd.hist['r'+r]=entry; upd.caught['r'+r]=caught;
+        backend.mergeDoc('polls', id, upd);
+      }
+      endBtn.addEventListener('click', function(){ if(state.phase==='open') score(R()>=NR()); });
+      finishBtn.addEventListener('click', function(){
+        if(state.phase==='open') score(true);
+        else if(state.phase==='reveal') backend.mergeDoc('polls', id, {phase:'final'});
+      });
+    } else {
+      joinBtn.addEventListener('click', function(){
+        if(joined() || !(state.phase==='lobby'||state.phase==='open')) return;
+        // roles alternate by join order so the two sides stay balanced without
+        // the host having to sort anybody: even -> plant, odd -> inspector
+        const n=Object.keys(players()).length;
+        backend.mergeDocShard('polls', id, {players:{[pk]:Date.now()}, roles:{[pk]:(n%2===0?'p':'i')}});
+      });
+      submitBtn.addEventListener('click', function(){
+        const r=R();
+        if(state.phase!=='open' || !joined() || !pick || choicesFor(r)[pk]!==undefined) return;
+        const upd={choices:{}}; upd.choices['r'+r]={[pk]:pick};
+        backend.mergeDocShard('polls', id, upd);
+      });
+    }
+    backend.subscribeDoc('polls', id, function(d){ state=(d&&d.iv===1)?d:{phase:'idle'}; render(); });
   });
 
   // ---- wire each live Q&A / open-response feed ------------------------------
